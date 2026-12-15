@@ -1,5 +1,5 @@
-:root{color-scheme:light dark;--page:#f3f5f8;--card:#fff;--text:#191919;--muted:#5f6368;--line:#dfe3e8;--blue:#257de0;--btn:#1b64be;--ball:#fff;--gold:#f2a600;--warn:#fff4d6}
-@media (prefers-color-scheme:dark){:root{--page:#111315;--card:#191919;--text:#efefef;--muted:#a5a5a5;--line:#34383d;--blue:#338ced;--btn:#1b64be;--ball:#25292e;--gold:#d28e05;--warn:#3a3012}}
+:root{color-scheme:light dark;--page:#f3f5f8;--card:#fff;--text:#191919;--muted:#5f6368;--line:#dfe3e8;--blue:#257de0;--btn:#1b64be;--ball:#fff;--gold:#f2a600;--warn:#fff4d6;--mb:#c62828}
+@media (prefers-color-scheme:dark){:root{--page:#111315;--card:#191919;--text:#efefef;--muted:#a5a5a5;--line:#34383d;--blue:#338ced;--btn:#1b64be;--ball:#25292e;--gold:#d28e05;--warn:#3a3012;--mb:#ff8a80}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px 12px 40px}
@@ -15,9 +15,8 @@ p{margin:6px 0}
 .ball.mega{background:var(--gold);border-color:var(--gold);color:#191919}
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 label{display:block;font-size:.9rem;font-weight:600}
-select,input,textarea,button{font:inherit;color:inherit;width:100%;min-height:44px;border:1px solid var(--muted);border-radius:8px;background:var(--card);padding:8px 10px}
+select,input,button{font:inherit;color:inherit;width:100%;min-height:44px;border:1px solid var(--muted);border-radius:8px;background:var(--card);padding:8px 10px}
 label select,label input{margin-top:4px;font-weight:400}
-textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:.9rem}
 button{cursor:pointer;width:auto;font-weight:600}
 button.main{background:var(--btn);border-color:var(--btn);color:#fff}
 button:disabled,select:disabled{opacity:.5;cursor:default}
@@ -33,10 +32,21 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.85rem;color:var(--muted)}
 td.n,th.n{text-align:right}
-#history td{white-space:nowrap}
-@media (max-width:480px){#history table{font-size:.85rem}}
+.find{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.find label{min-width:0}
+#history table{font-size:.9rem;line-height:1.35}
+#history th,#history td{padding:4px 6px 4px 0;white-space:nowrap}
+.mb{color:var(--mb);margin-left:4px}
 .scroll{max-height:320px;overflow:auto}
 summary{cursor:pointer;padding:8px 0;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
 .stats>div{border:1px solid var(--line);border-radius:8px;padding:10px}
 .stats b{display:block;font-size:1.5rem;line-height:1.3}
+/* Very small phones: keep six balls on one line */
+@media (max-width:359px){.ball{width:36px;height:36px}.balls{gap:5px}}
+/* Sideways tablets and PCs: two columns */
+@media (min-width:960px){
+main{max-width:1240px;padding:24px 20px 40px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.columns>div{min-width:0}
+}

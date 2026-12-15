@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh the Mega Millions draws in site/draws.js and mega-millions-history.csv.
+"""Refresh the Mega Millions draws in site/js/draws.js and mega-millions-history.csv.
 
 Usage: python3 update.py          fetch new draws only
        python3 update.py --full   fetch the whole available history again
@@ -17,7 +17,7 @@ import time
 import urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-DRAWS = os.path.join(ROOT, "site", "draws.js")
+DRAWS = os.path.join(ROOT, "site", "js", "draws.js")
 CSV = os.path.join(ROOT, "mega-millions-history.csv")
 URL = "https://ggdfeed.top/apps/past-results.php?state=CA&game=MUMM&mon={m}&year={y}"
 START = "/*DRAWS-START*/"

@@ -16,20 +16,25 @@ To use it without internet on a PC, copy the whole `site` folder and double-clic
 
 Every draw is random. No strategy improves the chance of winning, and the test on the page compares each one with random picks so you can see this.
 
-## Add new draws
-You normally do not need to. If a draw is missing:
+## New draws
+Draws are held at about 11 PM US Eastern time on Tuesdays and Fridays. Results are added in two ways:
 
-**On the page:** open the results page linked under "Add new draws", copy the new rows, paste them and press "Add draws". They are kept on that device only.
+- **On GitHub:** a scheduled job fetches them from ggdfeed.top on Wednesdays and Saturdays and republishes the page.
+- **When the page opens:** if a draw is due but not stored yet, the page fetches it from New York State open data. The ggdfeed.top version replaces it once the scheduled job has run.
 
-**On a PC with Python 3:** run `python3 update.py` in this folder while online. It updates `site/draws.js`. This also updates `mega-millions-history.csv`, a spreadsheet copy of the same draws. Any edits you make to that file are replaced. Use `python3 update.py --full` to fetch the whole history again.
+**On a PC with Python 3:** run `python3 update.py` in this folder while online. It updates `site/js/draws.js`. This also updates `mega-millions-history.csv`, a spreadsheet copy of the same draws. Any edits you make to that file are replaced. Use `python3 update.py --full` to fetch the whole history again.
 
 The history comes from ggdfeed.top and starts on 1 January 2019, the earliest draw that site provides. Always check tickets with the official lottery.
 
 ## For developers
 - `site/index.html`: layout
 - `site/style.css`: design
-- `site/app.js`: strategies, backtest and buttons
-- `site/draws.js`: draw history, rewritten by `update.py`
+- `site/js/draws.js`: draw history, rewritten by `update.py`
+- `site/js/strategies.js`: how numbers are picked
+- `site/js/backtest.js`: replays a strategy on past draws
+- `site/js/app.js`: dates, draw checks, and everything shown on the page
+- `site/js/update.js`: fetches a new draw when one is due
+- `site/js/buttons.js`: what buttons and menus do; starts the page, so it loads last
 - `.github/workflows/pages.yml`: scheduled update and publishing
 
 Run `git pull` before making changes, because GitHub saves new draws to the repository. Run `python3 test_update.py` to test the updater.
