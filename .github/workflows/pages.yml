@@ -8,20 +8,17 @@ on:
     # Mornings after the Tuesday and Friday draws, with a later second try (UTC)
     - cron: "17 9,15 * * 3,6"
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-
 concurrency:
   group: pages
 
 jobs:
-  publish:
+  prepare:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    permissions:
+      contents: write                # to save new draws
+      pages: read
+    outputs:
+      fetch: ${{ steps.fetch.outcome }}
     steps:
       - uses: actions/checkout@v6
       - name: Test the updater
@@ -39,22 +36,38 @@ jobs:
             git commit -m "Add new draws"
             git push
           fi
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+  # A separate job with a wait, because GitHub can take a while to list a new upload:
+  # https://github.com/actions/deploy-pages/issues/451
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      - name: Wait for the upload to be listed
+        run: sleep 20
       - id: deployment
-        continue-on-error: true      # GitHub sometimes cannot find the upload straight away
-        uses: actions/deploy-pages@v4
+        name: Publish
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
       - name: Wait before trying again
         if: steps.deployment.outcome == 'failure'
-        run: sleep 30
+        run: sleep 60
       - id: retry
         name: Publish again
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Report a failed update
-        if: steps.fetch.outcome == 'failure'
+        if: needs.prepare.outputs.fetch == 'failure'
         run: |
           echo "::error::The page was published, but new draws could not be fetched."
           exit 1
