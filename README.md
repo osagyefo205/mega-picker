@@ -12,7 +12,9 @@ To use it without internet on a PC, copy the whole `site` folder and double-clic
 ## Strategies
 - **Hot:** numbers drawn most often.
 - **Overdue:** numbers that have waited longest.
+- **Hot and overdue mix:** three hot numbers and two overdue ones.
 - **Balanced:** random numbers with a mix of odd and even, low and high, and a usual total.
+- **Less popular:** random numbers, mostly above 31, that fewer people are likely to play. A jackpot is less likely to be shared, but the chance of winning it is the same.
 
 Every draw is random. No strategy improves the chance of winning, and the test on the page compares each one with random picks so you can see this.
 

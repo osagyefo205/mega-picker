@@ -54,6 +54,8 @@ const ballsHtml = d => `<div class="balls">${d.whites.map(n => `<span class="bal
 const ABOUT = {
   hot: "Ticket 1 uses the numbers drawn most often. Other tickets are random, leaning towards numbers drawn often.",
   overdue: "Ticket 1 uses the numbers that have waited longest. Other tickets are random, leaning towards long waits. This always looks at all draws.",
+  mix: "Three numbers drawn most often and two that have waited longest. Ticket 1 uses the top ones. Other tickets are random, leaning the same way.",
+  unpopular: "Random tickets with at least four numbers above 31 and no obvious pattern, because many people play birthdays. The chance of winning is the same, but a jackpot is less likely to be shared. Past draws are not used.",
   balanced: "Random tickets with a mix of odd and even, low and high, and a total close to what is usually drawn."
 };
 let seed = Date.now(), shown = 10;
@@ -76,6 +78,11 @@ function reason(t, prep, strategy) {
     const odd = t.whites.filter(n => n % 2).length, low = t.whites.filter(n => n <= 35).length;
     return `${odd} odd and ${5 - odd} even, ${low} low and ${5 - low} high, total ${sum(t.whites)} (usual range ${prep.range[0]} to ${prep.range[1]}).`;
   }
+  if (strategy === "unpopular") return `${t.whites.filter(n => n > 31).length} numbers above 31, none next to each other.`;
+  if (strategy === "mix") {
+    const list = (nums, key) => [...nums].sort((a, b) => a - b).map(n => `${n} (${prep.whites[n - 1][key]})`).join(", ");
+    return `Hot, with times drawn: ${list(t.parts.hot, "hits")}. Overdue, with draws waited: ${list(t.parts.overdue, "gap")}. Mega Ball drawn ${prep.megas[t.mega - 1].hits} times.`;
+  }
   const s = [...t.whites.map(n => prep.whites[n - 1]), prep.megas[t.mega - 1]];
   const key = strategy === "hot" ? "hits" : "gap", v = s.map(x => x[key]);
   return (strategy === "hot" ? "Times drawn: " : "Draws since last seen: ") + v.slice(0, 5).join(", ") + `; Mega Ball ${v[5]}.`;
@@ -85,20 +92,20 @@ function showTickets() {
   const o = options(), date = nextDate();
   const {prep, tickets} = makeTickets(draws, date, o.strategy, o.win, o.count, seed);
   $("about").textContent = ABOUT[o.strategy];
-  $("window").disabled = o.strategy === "overdue";
-  $("again").disabled = o.strategy !== "balanced" && o.count === 1;
+  $("window").disabled = NO_WINDOW.includes(o.strategy);
+  $("again").disabled = !RANDOM_ONLY.includes(o.strategy) && o.count === 1;
   $("tickets").innerHTML = `<p>For the draw on <strong>${nice(date)}</strong></p>` + tickets.map((t, i) =>
     `<div class="ticket"><strong>Ticket ${i + 1}</strong>${ballsHtml(t)}<p class="muted">${reason(t, prep, o.strategy)}</p></div>`).join("");
 }
 function showBacktest() {
   const o = options();
   if (draws.length <= WARMUP) { $("backtest").innerHTML = `<p>More than ${WARMUP} draws are needed for this test.</p>`; return; }
-  const r = backtest(draws, o.strategy, o.strategy === "overdue" ? 0 : o.win), avg = r.whites / r.n, exp = 25 / 70;
+  const r = backtest(draws, o.strategy, NO_WINDOW.includes(o.strategy) ? 0 : o.win), avg = r.whites / r.n, exp = 25 / 70;
   const variance = CHANCE.reduce((a, p, k) => a + p * (k - exp) ** 2, 0);
   const z = (avg - exp) / Math.sqrt(variance / r.n);
   const verdict = Math.abs(z) < 2 ? "This is within the normal range of luck. There is no real difference from random picks."
     : `This is a little ${z > 0 ? "above" : "below"} the normal range of luck. With several strategies and settings to try, that happens by chance now and then, and it says nothing about future draws.`;
-  $("backtest").innerHTML = `<p>One ticket for each of the last ${r.n} draws, picked using only the draws before it.</p>
+  $("backtest").innerHTML = `<p>One ticket for each of the last ${r.n} draws${o.strategy === "unpopular" ? "" : ", picked using only the draws before it"}.</p>
     <div class="stats"><div><span class="muted">White balls matched per ticket</span><b>${avg.toFixed(3)}</b><span class="muted">Random picks: ${exp.toFixed(3)}</span></div>
     <div><span class="muted">Mega Ball matched</span><b>${(100 * r.mega / r.n).toFixed(1)}%</b><span class="muted">Random picks: ${(100 * r.megaChance / r.n).toFixed(1)}%</span></div></div>
     <p>${verdict}</p>

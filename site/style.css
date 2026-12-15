@@ -36,7 +36,8 @@ td.n,th.n{text-align:right}
 .find label{min-width:0}
 #history table{font-size:.9rem;line-height:1.35}
 #history th,#history td{padding:4px 6px 4px 0;white-space:nowrap}
-.mb{color:var(--mb);margin-left:4px}
+.mb{color:var(--muted);margin-left:4px;font-size:.85em}
+.mb b{color:var(--mb);font-size:1rem;margin-left:2px}
 .scroll{max-height:320px;overflow:auto}
 summary{cursor:pointer;padding:8px 0;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
