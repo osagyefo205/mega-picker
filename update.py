@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh the Mega Millions draws in index.html and mega-millions-history.csv.
+"""Refresh the Mega Millions draws in site/draws.js and mega-millions-history.csv.
 
 Usage: python3 update.py          fetch new draws only
        python3 update.py --full   fetch the whole available history again
@@ -16,8 +16,9 @@ import sys
 import time
 import urllib.request
 
-PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
-CSV_NAME = "mega-millions-history.csv"   # written next to index.html
+ROOT = os.path.dirname(os.path.abspath(__file__))
+DRAWS = os.path.join(ROOT, "site", "draws.js")
+CSV = os.path.join(ROOT, "mega-millions-history.csv")
 URL = "https://ggdfeed.top/apps/past-results.php?state=CA&game=MUMM&mon={m}&year={y}"
 START = "/*DRAWS-START*/"
 END = "/*DRAWS-END*/"
@@ -76,7 +77,7 @@ def previous(year, month):
 def load(source):
     """Return (text before data, draws, text after data)."""
     if source.count(START) != 1 or source.count(END) != 1:
-        raise ValueError("index.html does not contain exactly one draw data block")
+        raise ValueError("draws.js does not contain exactly one draw data block")
     before, rest = source.split(START)
     block, after = rest.split(END)
     rows = json.loads(block.strip() or "[]")
@@ -108,7 +109,7 @@ def collect(today, stored, get=fetch, pause=PAUSE):
     return found, empty
 
 
-def update(path=PAGE, full=False, today=None, get=fetch, pause=PAUSE):
+def update(path=DRAWS, csv_path=CSV, full=False, today=None, get=fetch, pause=PAUSE):
     with open(path, encoding="utf-8") as f:
         before, stored, after = load(f.read())
     found, empty = collect(today or dt.date.today(), {} if full else stored, get, pause)
@@ -122,7 +123,6 @@ def update(path=PAGE, full=False, today=None, get=fetch, pause=PAUSE):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(f"{before}{START}[\n{rows}\n]{END}{after}")
-    csv_path = os.path.join(os.path.dirname(os.path.abspath(path)), CSV_NAME)
     with open(csv_path + ".tmp", "w", encoding="utf-8", newline="") as f:
         out = csv.writer(f)
         out.writerow(["date", "ball1", "ball2", "ball3", "ball4", "ball5", "mega_ball"])
@@ -139,5 +139,5 @@ if __name__ == "__main__":
     try:
         update(full="--full" in sys.argv[1:])
     except (OSError, ValueError) as err:
-        sys.exit(f"Update failed, index.html was not changed: {err}\n"
+        sys.exit(f"Update failed, draws.js was not changed: {err}\n"
                  "If the CSV is open in another program, close it and try again.")

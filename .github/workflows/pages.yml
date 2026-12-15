@@ -32,15 +32,13 @@ jobs:
         run: python3 update.py
       - name: Save new draws
         run: |
-          if ! git diff --quiet -- index.html mega-millions-history.csv; then
+          if ! git diff --quiet -- site/draws.js mega-millions-history.csv; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add index.html mega-millions-history.csv
+            git add site/draws.js mega-millions-history.csv
             git commit -m "Add new draws"
             git push
           fi
-      - name: Collect the page
-        run: mkdir site && cp index.html site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

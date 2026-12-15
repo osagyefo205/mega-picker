@@ -40,14 +40,14 @@ class Update(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.path = os.path.join(folder.name, "index.html")
-        self.csv = os.path.join(folder.name, u.CSV_NAME)
+        self.path = os.path.join(folder.name, "draws.js")
+        self.csv = os.path.join(folder.name, "history.csv")
         with open(self.path, "w") as f:
             f.write(f"<a>{u.START}[]{u.END}<b>")
 
     def run_update(self, get):
         with contextlib.redirect_stdout(io.StringIO()):
-            return u.update(self.path, today=dt.date(2026, 11, 30), get=get, pause=0)
+            return u.update(self.path, self.csv, today=dt.date(2026, 11, 30), get=get, pause=0)
 
     def read(self):
         with open(self.path) as f:
@@ -61,7 +61,7 @@ class Update(unittest.TestCase):
         self.assertEqual(self.run_update(lambda y, m: page), 0)
         self.assertEqual(self.read(), first)
 
-    def test_csv_matches_page(self):
+    def test_csv_matches_draws(self):
         page = row("Fri Nov 27, 2026", "08-16-18-33-48", "19")
         self.run_update(lambda y, m: page)
         with open(self.csv) as f:

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mega Millions Number Picker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Mega Millions Number Picker</h1>
+<p class="notice" id="nodata" hidden>The draw history did not load. Refresh the page. If you opened it from a folder, keep all its files together.</p>
+
+<section aria-labelledby="h-latest">
+  <h2 id="h-latest">Latest draw</h2>
+  <div id="latest"></div>
+  <p class="notice" id="stale" hidden></p>
+</section>
+
+<section aria-labelledby="h-pick">
+  <h2 id="h-pick">Suggested numbers</h2>
+  <div class="controls">
+    <label>Strategy
+      <select id="strategy">
+        <option value="hot">Hot numbers</option>
+        <option value="overdue">Overdue numbers</option>
+        <option value="balanced">Balanced mix</option>
+      </select></label>
+    <label>History to use
+      <select id="window">
+        <option value="50">Last 50 draws</option>
+        <option value="100" selected>Last 100 draws</option>
+        <option value="200">Last 200 draws</option>
+        <option value="0">All draws</option>
+      </select></label>
+    <label>Tickets
+      <select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+  </div>
+  <p class="muted" id="about"></p>
+  <div id="tickets" aria-live="polite"></div>
+  <div class="row"><button class="main" id="again">New picks</button></div>
+  <p class="notice">Every draw is random. These suggestions come from past results and do not improve your chance of winning.</p>
+</section>
+
+<section aria-labelledby="h-test">
+  <h2 id="h-test">How this strategy would have done</h2>
+  <div id="backtest"></div>
+</section>
+
+<section aria-labelledby="h-freq">
+  <h2 id="h-freq">How often each number was drawn</h2>
+  <p class="muted" id="freqnote"></p>
+  <div id="freq"></div>
+</section>
+
+<section aria-labelledby="h-hist">
+  <h2 id="h-hist">Past draws</h2>
+  <label>Find a number or date
+    <input id="search" type="search" placeholder="17, or Apr 2025" autocomplete="off"></label>
+  <p class="muted" id="found" aria-live="polite"></p>
+  <div id="history"></div>
+  <div class="row"><button id="more">Show more</button></div>
+</section>
+
+<section aria-labelledby="h-add">
+  <h2 id="h-add">Add new draws</h2>
+  <p>Open the <a href="https://ggdfeed.top/apps/past-results.php?state=CA&amp;game=MUMM" target="_blank" rel="noopener">results page</a>, copy the new rows and paste them here.</p>
+  <textarea id="paste" aria-label="Rows to add" placeholder="Fri Dec 11, 2026  10-19-33-40-41 MB:01"></textarea>
+  <div class="row">
+    <button class="main" id="add">Add draws</button>
+    <button id="export">Copy out my added draws</button>
+    <button id="clear">Remove my added draws</button>
+  </div>
+  <p id="addmsg" role="status"></p>
+  <p class="muted">Added draws are kept on this device only. Some phones clear them, so use “Copy out” to keep a copy you can paste back.</p>
+</section>
+
+<p class="muted">Results may contain errors. Always check your ticket with the official lottery. Not affiliated with Mega Millions.</p>
+</main>
+
+<script src="draws.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
