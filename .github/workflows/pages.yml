@@ -1,0 +1,54 @@
+name: Update draws and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Mornings after the Tuesday and Friday draws, with a later second try (UTC)
+    - cron: "17 9,15 * * 3,6"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test the updater
+        run: python3 test_update.py
+      - name: Fetch new draws
+        id: fetch
+        continue-on-error: true      # still publish the page if the results site is down
+        run: python3 update.py
+      - name: Save new draws
+        run: |
+          if ! git diff --quiet -- index.html mega-millions-history.csv; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html mega-millions-history.csv
+            git commit -m "Add new draws"
+            git push
+          fi
+      - name: Collect the page
+        run: mkdir site && cp index.html site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Report a failed update
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::error::The page was published, but new draws could not be fetched."
+          exit 1
