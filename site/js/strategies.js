@@ -118,12 +118,12 @@ function unpopularWhites(left, rnd) {
 const RANDOM_ONLY = ["balanced", "unpopular", "spread", "random", "notRecent", "gaps"];      // no fixed first ticket
 const NO_WINDOW = ["overdue", "unpopular", "spread", "random", "recent", "notRecent"];         // "History to use" makes no difference
 
-// Two pools, because white balls and the Mega Ball are drawn separately: the strategy's best
-// 20 white balls and best 8 Mega Balls. Filters then remove some, and tickets use the rest.
+// Two pools when the extra ball is chosen on the ticket, because it is drawn separately: the strategy's
+// best 20 numbers, and its best extra balls (8 Mega Balls or 5 Grand Numbers). Filters then remove some, and tickets use the rest.
 const NO_PAST = ["unpopular", "spread", "random"];             // past draws are not used at all
-const NOT_RECENT = 9;                                         // draws to stay away from: about a month
+const NOT_RECENT = 9, EXTRA_RECENT = G.extraRecent || NOT_RECENT;   // draws to stay away from: about a month
 const MIX = [Math.ceil(PICK / 2), Math.floor(PICK / 2)];       // hot and overdue numbers on a mix ticket
-const POOL = 20, MEGA_POOL = 8, MIX_HOT = G.mixHot;                      // the mix pool holds this many hot numbers, and overdue ones for the rest
+const POOL = 20, MEGA_POOL = G.extraPool || 0, MIX_HOT = G.mixHot;                      // the mix pool holds this many hot numbers, and overdue ones for the rest
 const best = (stats, by, k) => [...stats].sort(order[by]).slice(0, k);
 
 function prepare(past, date, strategy, win, filters = []) {
@@ -135,7 +135,7 @@ function prepare(past, date, strategy, win, filters = []) {
     if (strategy === "balanced") prep.range = sumRange(past, win);
     if (strategy === "gaps") prep.recent = lastN(past, win);
     if (strategy === "notRecent") {
-      const last = past.slice(-NOT_RECENT), whites = new Set(last.flatMap(d => d.whites)), mega = new Set(last.map(d => d.mega));
+      const last = past.slice(-NOT_RECENT), whites = new Set(last.flatMap(d => d.whites)), mega = new Set(last.slice(-EXTRA_RECENT).map(d => d.mega));
       main = main.filter(s => !whites.has(s.n));
       megas = megas.filter(s => !mega.has(s.n));
     }

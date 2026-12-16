@@ -17,9 +17,9 @@ const FILTERS = [
    whites: past => repeated(past.slice(-5).flatMap(d => d.whites)), mega: past => repeated(past.slice(-5).map(d => d.mega))},
   {id: "noNeighbours", name: "No Neighbours", about: "Removes numbers right next to those of the last draw.",
    whites: past => besides(lastDraw(past).whites), mega: past => besides([lastDraw(past).mega])},
-  {id: "longGone", name: "Long Gone", about: withExtra("Removes white balls not seen for 30 or more draws, and Mega Balls not seen for 50 or more.", "Removes numbers not seen for 30 or more draws."),
-   whites: past => unseen(past, TOP, d => d.whites, 30), mega: past => unseen(past, 25, d => [d.mega], 50)},
-  {id: "noBirthdays", name: "No Birthdays", about: withExtra("Removes white balls 1 to 31, which many people play. The Mega Ball is not affected.", "Removes numbers 1 to 31, which many people play."),
+  {id: "longGone", name: "Long Gone", about: `Removes ${G.word}s not seen for 30 or more draws${withExtra(`, and ${G.extra}s not seen for ${G.extraGone} or more`)}.`,
+   whites: past => unseen(past, TOP, d => d.whites, 30), mega: past => unseen(past, megaTop(past[0].date), d => [d.mega], G.extraGone)},
+  {id: "noBirthdays", name: "No Birthdays", about: `Removes ${G.word}s 1 to 31, which many people play.${withExtra(` The ${G.extra} is not affected.`)}`,
    whites: () => Array.from({length: 31}, (x, i) => i + 1), mega: () => []}
 ];
 

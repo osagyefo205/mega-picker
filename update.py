@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh the Lotto 6/49 and Mega Millions draws: one file in site/js and one CSV for each game.
+"""Refresh the Lotto 6/49, Daily Grand and Mega Millions draws: one file in site/js and one CSV for each game.
 
 Usage: python3 update.py          fetch new draws only
        python3 update.py --full   fetch the whole available history again
@@ -32,7 +32,7 @@ class Game:
         self.name, self.state, self.code = name, state, code
         self.draws = os.path.join(ROOT, "site", "js", draws)
         self.history = os.path.join(ROOT, history)
-        self.pick, self.top, self.extra = pick, top, extra      # extra: letters before the extra ball
+        self.pick, self.top, self.extra = pick, top, extra      # extra: letters before the extra ball, if any
         self.first_month, self.header = first_month, header
         self.row = re.compile(
             r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (" + "|".join(MONTHS) + r") (\d{1,2}), (\d{4})"
@@ -42,6 +42,8 @@ class Game:
 
 LOTTO = Game("Lotto 6/49", "ON", "NALOT649", "draws-649.js", "lotto-649-history.csv", 6, 49, "BB",
              (2019, 1), ["date", "ball1", "ball2", "ball3", "ball4", "ball5", "ball6", "bonus"])
+DAILY = Game("Daily Grand", "ON", "NADG", "draws-daily.js", "daily-grand-history.csv", 5, 49, "",
+             (2016, 10), ["date", "ball1", "ball2", "ball3", "ball4", "ball5", "grand_number"])
 # White balls have been 1-70 since 31 Oct 2017
 MEGA = Game("Mega Millions", "CA", "MUMM", "draws.js", "mega-millions-history.csv", 5, 70, "MB",
             (2017, 10), ["date", "ball1", "ball2", "ball3", "ball4", "ball5", "mega_ball"])
@@ -53,6 +55,8 @@ def check(day, whites, extra, game):
         raise ValueError(f"{day}: bad numbers {whites}")
     if game is MEGA:
         good = 1 <= extra <= (24 if day >= MB24_FROM else 25)
+    elif game is DAILY:
+        good = 1 <= extra <= 7
     else:
         good = 1 <= extra <= game.top and extra not in whites
     if not good:
@@ -155,7 +159,7 @@ def update(game=MEGA, path=None, csv_path=None, full=False, today=None, get=fetc
 
 if __name__ == "__main__":
     failed = False
-    for game in (LOTTO, MEGA):          # a problem with one game does not stop the other
+    for game in (LOTTO, DAILY, MEGA):          # a problem with one game does not stop the other
         try:
             update(game, full="--full" in sys.argv[1:])
         except (OSError, ValueError) as err:

@@ -67,8 +67,9 @@ function mergeDraws() {
 // ---------- Page ----------
 const $ = id => document.getElementById(id);
 const ballsHtml = d => `<div class="balls">${d.whites.map(n => `<span class="ball">${n}</span>`).join("")}${d.mega ? `<span class="ball mega" aria-label="${G.extra} ${d.mega}">${d.mega}</span>` : ""}</div>`;
-const POOLS = withExtra("The pools are the 20 white balls and 8 Mega Balls", "The pool is the 20 numbers"), FROM = withExtra("pools", "pool");
-const MEGA_HOT = withExtra(" The Mega Ball pool is the 8 drawn most often."), THE_POOL = withExtra("The white ball pool", "The pool"), WORDS = ["no", "one", "two", "three", "four", "five", "six"];
+const POOLS = withExtra(`The pools are the 20 ${G.word}s and ${MEGA_POOL} ${G.extra}s`, "The pool is the 20 numbers"), FROM = withExtra("pools", "pool");
+const MEGA_HOT = withExtra(` The ${G.extra} pool is the ${MEGA_POOL} drawn most often.`), THE_POOL = withExtra(`The ${G.word} pool`, "The pool"), WORDS = ["no", "one", "two", "three", "four", "five", "six"];
+const RANDOM_TICKET = `${WORDS[PICK][0].toUpperCase() + WORDS[PICK].slice(1)} random numbers`;
 const ABOUT = {
   hot: `${POOLS} drawn most often. Ticket 1 uses the top ones. Other tickets are random picks from the ${FROM}, leaning towards numbers drawn often.`,
   overdue: `${POOLS} that have waited longest. Ticket 1 uses the top ones. Other tickets are random picks from the ${FROM}, leaning towards long waits. This always looks at all draws.`,
@@ -78,9 +79,9 @@ const ABOUT = {
   cold: `${POOLS} drawn least often. Ticket 1 uses the top ones. Other tickets are random picks from the ${FROM}, leaning towards numbers drawn rarely.`,
   recent: "Like Hot, but newer draws count more: a draw from 25 draws ago counts half as much as the latest one. Ticket 1 uses the top numbers. This always looks at all draws.",
   pairs: `${THE_POOL} starts with the two numbers drawn together most often, then adds numbers that often came up with them.${MEGA_HOT} Ticket 1 uses the top ones.`,
-  notRecent: `Random tickets that leave out every number from the last ${NOT_RECENT} draws, about a month.`,
-  gaps: `Random tickets with the same kind of spacing between numbers as past draws.${withExtra(" Mega Balls are random.")}`,
-  random: `${withExtra("Five random numbers and a random Mega Ball", "Six random numbers")} for each ticket. Past draws are not used. Good for comparing with the other strategies.`,
+  notRecent: `Random tickets that leave out every number from the last ${NOT_RECENT} draws, about a month${EXTRA_RECENT < NOT_RECENT ? `, and the ${G.extra}s from the last ${EXTRA_RECENT}` : ""}.`,
+  gaps: `Random tickets with the same kind of spacing between numbers as past draws.${withExtra(` ${G.extra}s are random.`)}`,
+  random: `${RANDOM_TICKET}${withExtra(` and a random ${G.extra}`)} for each ticket. Past draws are not used. Good for comparing with the other strategies.`,
   balanced: "Random tickets with a mix of odd and even, low and high, and a total close to what is usually drawn."
 };
 let seed = Date.now(), shown = 10, archiveShown = 10, archiveRows = [], picks = null;      // "picks" is what the Picks tab shows now
@@ -99,7 +100,7 @@ function showLatest() {
   $("latest").innerHTML = `<p>${nice(d.date)}</p>${ballsHtml(d)}<p class="muted">${draws.length} draws stored since ${nice(draws[0].date).slice(4)}</p>`;
 }
 function reason(t, prep, strategy) {
-  const megaHits = EXTRA && prep.megas ? ` Mega Ball drawn ${prep.megas[t.mega - 1].hits} times.` : "";
+  const megaHits = EXTRA && prep.megas ? ` ${G.extra} drawn ${prep.megas[t.mega - 1].hits} times.` : "";
   if (strategy === "balanced") {
     const odd = t.whites.filter(n => n % 2).length, low = t.whites.filter(isLow).length;
     return `${odd} odd and ${PICK - odd} even, ${low} low and ${PICK - low} high, total ${sum(t.whites)} (usual range ${prep.range[0]} to ${prep.range[1]}).`;
@@ -107,6 +108,7 @@ function reason(t, prep, strategy) {
   if (strategy === "unpopular") return `${t.whites.filter(n => n > 31).length} numbers above 31, none next to each other.`;
   if (strategy === "spread") return t.shared ? "The filters left too few numbers, so this ticket shares some with another." : "Shares no numbers with the tickets above.";
   if (strategy === "random") return "Random numbers.";
+  if (strategy === "notRecent" && EXTRA_RECENT < NOT_RECENT) return `No main number from the last ${NOT_RECENT} draws, and no ${G.extra} from the last ${EXTRA_RECENT}.`;
   if (strategy === "notRecent") return `None of these were drawn in the last ${NOT_RECENT} draws.`;
   if (strategy === "gaps") return `Steps between the numbers: ${t.whites.slice(1).map((n, i) => n - t.whites[i]).join(", ")}.`;
   if (strategy === "pairs") {
@@ -120,7 +122,7 @@ function reason(t, prep, strategy) {
     return `Hot, with times drawn: ${list(t.parts.hot, "hits")}. Overdue, with draws waited: ${list(t.parts.overdue, "gap")}.${megaHits}`;
   }
   const value = x => strategy === "overdue" ? x.gap : strategy === "recent" ? x.trend.toFixed(1) : x.hits;
-  return (strategy === "overdue" ? "Draws since last seen: " : strategy === "recent" ? "Trend score: " : "Times drawn: ") + t.whites.map(n => value(prep.whites[n - 1])).join(", ") + (EXTRA ? `; Mega Ball ${value(prep.megas[t.mega - 1])}.` : ".");
+  return (strategy === "overdue" ? "Draws since last seen: " : strategy === "recent" ? "Trend score: " : "Times drawn: ") + t.whites.map(n => value(prep.whites[n - 1])).join(", ") + (EXTRA ? `; ${G.extra} ${value(prep.megas[t.mega - 1])}.` : ".");
 }
 const filtersOn = () => FILTERS.filter(f => $("filter-" + f.id).checked).map(f => f.id);
 function poolHtml(title, pool, removed, limit, filters) {
@@ -130,7 +132,7 @@ function poolHtml(title, pool, removed, limit, filters) {
     (pool.length > limit ? "" : `<div class="pool">${pool.map(n => removed.has(n) ? `<s aria-label="${n} removed">${n}</s>` : `<span>${n}</span>`).join("")}</div>`);
 }
 function showPool(prep, filters) {
-  $("pool").innerHTML = poolHtml(G.pool, prep.pool, prep.removed, POOL, filters) + (EXTRA ? poolHtml("Mega Ball pool", prep.megaPool, prep.megaRemoved, MEGA_POOL, filters) : "");
+  $("pool").innerHTML = poolHtml(G.pool, prep.pool, prep.removed, POOL, filters) + (EXTRA ? poolHtml(G.extra + " pool", prep.megaPool, prep.megaRemoved, MEGA_POOL, filters) : "");
 }
 function options() { return {filters: filtersOn(), strategy: $("strategy").value, win: +$("window").value, count: +$("count").value}; }
 function showTickets() {
@@ -148,7 +150,7 @@ function showTickets() {
   $("window").disabled = NO_WINDOW.includes(o.strategy);
   $("again").disabled = !RANDOM_ONLY.includes(o.strategy) && o.count === 1;
   $("tickets").innerHTML = `<p>For the draw on <strong>${nice(date)}</strong></p>` + tickets.map((t, i) =>
-    `<div class="ticket"><strong>Ticket ${i + 1}</strong>${ballsHtml(t)}<p class="muted">${o.strategy === "spread" && !i ? withExtra("Five random numbers and a Mega Ball.", "Six random numbers.") : reason(t, prep, o.strategy)}</p></div>`).join("") + (tickets.length === o.count ? "" : `<p class="notice">${tickets.length ? "The filters leave too few numbers for more different tickets." : "The filters leave too few numbers to make a ticket. Turn one off."}</p>`);
+    `<div class="ticket"><strong>Ticket ${i + 1}</strong>${ballsHtml(t)}<p class="muted">${o.strategy === "spread" && !i ? RANDOM_TICKET + withExtra(` and a ${G.extra}`) + "." : reason(t, prep, o.strategy)}</p></div>`).join("") + (tickets.length === o.count ? "" : `<p class="notice">${tickets.length ? "The filters leave too few numbers for more different tickets." : "The filters leave too few numbers to make a ticket. Turn one off."}</p>`);
 }
 // The same replay as the backtest, listed draw by draw
 // One block per draw: the numbers drawn, then every ticket with what it matched.
@@ -173,7 +175,7 @@ function showArchive() {
   const luck = sum(archiveRows.map(r => anyPrize(r.draw.date)));
   const filters = FILTERS.filter(f => o.filters.includes(f.id)).map(f => f.name).join(", ");
   $("archivenote").innerHTML = `<p>Strategy: <strong>${name}</strong>${filters ? ", with " + filters : ""}, <strong>${o.count} ticket${o.count === 1 ? "" : "s"}</strong> per draw. <span class="muted">To change this, open the Picks tab.</span></p>
-    <p class="muted">These predictions were not saved at the time. The page works them out now for each draw, using only the draws before it. ${withExtra("MB means Mega Ball.", "B means the bonus number.")}</p>
+    <p class="muted">These predictions were not saved at the time. The page works them out now for each draw, using only the draws before it. ${withExtra(`${G.short} means ${G.extra}.`, "B means the bonus number.")}</p>
     <p>${won} of ${n} tickets would have won a prize (${(100 * won / n).toFixed(1)}%). Random picks: about ${Math.round(luck)}.${o.count > 1 ? ` At least one ticket won in ${wonDraws} of ${groups.length} draws.` : ""}</p>`;
   $("archivelist").innerHTML = resultTable(groups.slice(0, archiveShown));
 }
@@ -186,7 +188,7 @@ function showBacktest() {
   if (!r.n) { $("backtestresult").innerHTML = "<p>The filters leave too few numbers to test this strategy.</p>"; return; }
   const more = details(r.rows), money = n => "$" + n.toLocaleString("en-US"), about = n => n < 1 ? "&lt; 1" : n.toFixed(0);
   const prizes = (text, one, many) => { const n = sum(more.tiers.filter(t => t.prize === text).map(t => t.won)); return n ? [`${n} ${n === 1 ? one : many}`] : []; };
-  const extras = [...prizes("Jackpot", "jackpot", "jackpots"), ...prizes("Shared", "shared prize", "shared prizes"), ...prizes("Free play", "free play", "free plays")];
+  const extras = [...prizes("Jackpot", "jackpot", "jackpots"), ...PRIZES.filter(p => / for life$/.test(p[2])).flatMap(p => prizes(p[2], `prize of ${p[2]}`, `prizes of ${p[2]}`)), ...prizes("Shared", "shared prize", "shared prizes"), ...prizes("Free play", "free play", "free plays")];
   const avg = r.whites / r.n, exp = AVERAGE;
   const z = (r.whites - r.n * exp) / Math.sqrt(r.variance);
   const verdict = Math.abs(z) < 2 ? "This is within the normal range of luck. There is no real difference from random picks."
@@ -194,7 +196,7 @@ function showBacktest() {
   const pickName = $("strategy").selectedOptions[0].text, history = NO_WINDOW.includes(o.strategy) ? "" : `, ${$("window").selectedOptions[0].text.toLowerCase()}`;
   $("backtestresult").innerHTML = `<p>Testing <strong>${pickName}</strong>${history}. <span class="muted">To change this, open the Picks tab.</span></p><p><strong>${o.count} ticket${o.count === 1 ? "" : "s"}</strong> for each of ${r.skipped ? "" : "the last "}${r.played} draws${NO_PAST.includes(o.strategy) ? "" : ", using only the draws before it"}.${o.filters.length ? " Filters on: " + FILTERS.filter(f => o.filters.includes(f.id)).map(f => f.name).join(", ") + "." : ""}${r.skipped ? ` In ${r.skipped} more draws, the filters left too few numbers to make a ticket.` : ""}</p>
     <div class="stats"><div><span class="muted">${G.balls} matched per ticket</span><b>${avg.toFixed(3)}</b><span class="muted">Random picks: ${exp.toFixed(3)}</span></div>
-${EXTRA ? `    <div><span class="muted">Mega Ball matched</span><b>${(100 * r.mega / r.n).toFixed(1)}%</b><span class="muted">Random picks: ${(100 * r.megaChance / r.n).toFixed(1)}%</span></div>
+${EXTRA ? `    <div><span class="muted">${G.extra} matched</span><b>${(100 * r.mega / r.n).toFixed(1)}%</b><span class="muted">Random picks: ${(100 * r.megaChance / r.n).toFixed(1)}%</span></div>
 ` : ""}    <div><span class="muted">Tickets that won a prize</span><b>${more.won} of ${r.n.toLocaleString("en-US")}</b><span class="muted">Random picks: about ${more.expected.toFixed(0)}, normally ${more.low} to ${more.high}</span></div>${o.count > 1 ? `
     <div><span class="muted">Draws with at least one prize</span><b>${more.wonDraws} of ${r.played}</b><span class="muted">${(100 * more.wonDraws / r.played).toFixed(1)}% of draws</span></div>` : ""}
     <div><span class="muted">Most draws in a row without a prize</span><b>${more.longest}</b><span class="muted">${more.wait ? `${more.wait} since the last prize` : "The latest draw won a prize"}</span></div></div>
@@ -204,7 +206,7 @@ ${EXTRA ? `    <div><span class="muted">Mega Ball matched</span><b>${(100 * r.me
     <p class="muted">${G.moneyNote}</p>
     <h3>Prizes won</h3>
     <p class="muted">${G.matchNote}</p>
-    <table class="tiers"><thead><tr><th>Match</th><th class="n">${withExtra("Lowest prize", "Prize")}</th><th class="n">This strategy</th><th class="n">Random picks</th></tr></thead><tbody>${
+    <table class="tiers"><thead><tr><th>Match</th><th class="n">${G.multiplier ? "Lowest prize" : "Prize"}</th><th class="n">This strategy</th><th class="n">Random picks</th></tr></thead><tbody>${
     more.tiers.map(t => `<tr><td>${matchText(t.hit, t.mega)}</td><td class="n">${typeof t.prize === "number" ? money(t.prize) : t.prize}</td><td class="n">${t.won}</td><td class="n">${about(t.expected)}</td></tr>`).join("")
     }<tr><td>No prize</td><td class="n">$0</td><td class="n">${r.n - more.won}</td><td class="n">${about(r.n - more.expected)}</td></tr></tbody></table>
     <h3>${G.balls} matched</h3>
@@ -240,7 +242,7 @@ function showCompare() {
     return c.n ? `<td class="n">${(c.whites / c.n).toFixed(3)}</td>${EXTRA ? `<td class="n">${(100 * c.mega / c.n).toFixed(1)}%</td>` : ""}<td class="n">${(100 * c.won / c.n).toFixed(1)}%</td>` : `<td class="n" colspan="${withExtra(3, 2)}">Too few numbers left</td>`;
   };
   const tested = draws.slice(WARMUP), share = f => (100 * sum(tested.map(f)) / tested.length).toFixed(1);
-  $("compare").innerHTML = `<table><thead><tr><th>Strategy</th><th class="n">${G.balls} per ticket</th>${withExtra(`<th class="n">Mega Ball</th>`)}<th class="n">Won a prize</th></tr></thead><tbody>${
+  $("compare").innerHTML = `<table><thead><tr><th>Strategy</th><th class="n">${G.balls} per ticket</th>${withExtra(`<th class="n">${G.extra}</th>`)}<th class="n">Won a prize</th></tr></thead><tbody>${
     choices.map(c => `<tr${c.value === o.strategy ? ` class="chosen"` : ""}><td>${c.text}</td>${cells(c.value)}</tr>`).join("")
     }<tr><td>Random picks</td><td class="n">${AVERAGE.toFixed(3)}</td>${EXTRA ? `<td class="n">${share(d => 1 / megaTop(d.date))}%</td>` : ""}<td class="n">${share(d => anyPrize(d.date))}%</td></tr></tbody></table>`;
   const next = choices.map(c => c.value).find(s => !compared.has(key(s)));
@@ -279,8 +281,8 @@ function showFrequency() {
   }
   const top = megaTop(nextDate()), era = draws.filter(d => megaTop(d.date) === top);
   const n = lastN(draws, win).length, m = lastN(era, win).length;
-  $("freqnote").textContent = `Change the number of draws with “History to use” in the Picks tab. White balls: last ${n} draws. Mega Ball: last ${m} draws since its range changed to 1–${top} in April 2025.`;
-  $("freq").replaceChildren(chart(G.balls, tally(draws, TOP, win, d => d.whites)), chart("Mega Ball", tally(era, top, win, d => [d.mega])));
+  $("freqnote").textContent = `Change the number of draws with “History to use” in the Picks tab. ${G.balls}: last ${n} draws. ${G.extra}: last ${m} draws${era.length < draws.length ? ` since its range changed to 1–${top} in April 2025` : ""}.`;
+  $("freq").replaceChildren(chart(G.balls, tally(draws, TOP, win, d => d.whites)), chart(G.extra, tally(era, top, win, d => [d.mega])));
 }
 function fillMonths() {
   const keep = $("month").value, months = [...new Set(draws.map(d => d.date.slice(0, 7)))].reverse();

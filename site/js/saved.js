@@ -60,8 +60,8 @@ function showSaved() {
 function savedFile() {
   const cell = x => /[",\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x;
   const head = ["Draw date", "Saved at (UTC)", "Strategy", "History", "Filters", "Ticket",
-    ...Array.from({length: PICK}, (x, i) => `${EXTRA ? "White" : "Number"} ${i + 1}`), ...(EXTRA ? [G.extra] : []),
-    `Drawn ${EXTRA ? "white balls" : "numbers"}`, `Drawn ${G.extra}`, `${EXTRA ? "White balls" : "Numbers"} matched`, `${G.extra} matched`, "Prize"];
+    ...Array.from({length: PICK}, (x, i) => `${G.column} ${i + 1}`), ...(EXTRA ? [G.extra] : []),
+    `Drawn ${G.word}s`, `Drawn ${G.extra}`, `${G.word[0].toUpperCase() + G.word.slice(1)}s matched`, `${G.extra} matched`, "Prize"];
   const lines = newestFirst().reverse().flatMap(p => savedRows(p).map(r => [p.date, p.saved.slice(0, 16).replace("T", " "), p.strategy, p.history, (p.filters || []).join("; "), r.no, ...r.ticket.whites, ...(EXTRA ? [r.ticket.mega] : []),
     ...(r.waiting ? ["", "", "", "", "Not drawn yet"] : [r.draw.whites.join(" "), r.draw.mega, r.hit, r.mega ? "Yes" : "No", isPrize(r) ? "Yes" : "No"])]));
   return "﻿" + [head, ...lines].map(l => l.map(cell).join(",")).join("\r\n") + "\r\n";

@@ -54,6 +54,27 @@ class Lotto649(unittest.TestCase):
         self.assertEqual(u.parse(row("Fri Nov 27, 2026", "08-16-18-33-48", "19"), 2026, 11, u.LOTTO), {})
 
 
+class DailyGrand(unittest.TestCase):
+    def row(self, nums, grand):
+        return f"<tr><td>Mon Dec 14, 2026</td><td><b>{nums} <font>:</font><font> {grand}</font></b></td></tr>"
+
+    def test_normal_row(self):
+        self.assertEqual(u.parse(self.row("13-27-30-32-36", "04"), 2026, 12, u.DAILY),
+                         {"2026-12-14": [13, 27, 30, 32, 36, 4]})
+
+    def test_same_grand_number_as_main_number_is_allowed(self):
+        self.assertEqual(u.parse(self.row("04-27-30-32-36", "04"), 2026, 12, u.DAILY)["2026-12-14"][-1], 4)
+
+    def test_impossible_numbers(self):
+        for nums, grand in (("13-13-30-32-36", "04"), ("13-27-30-32-50", "04"), ("13-27-30-32-36", "08")):
+            with self.assertRaises(ValueError):
+                u.parse(self.row(nums, grand), 2026, 12, u.DAILY)
+
+    def test_other_games_give_nothing(self):
+        for other in (row("Mon Dec 14, 2026", "08-16-18-33-48", "07"), Lotto649().row("09-15-19-22-37-46", "07").replace("Sat Nov 28", "Mon Dec 14")):
+            self.assertEqual(u.parse(other, 2026, 12, u.DAILY), {})
+
+
 class Update(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

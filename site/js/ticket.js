@@ -4,7 +4,7 @@
 const BOXES = PICK + (EXTRA ? 1 : 0);
 $("myballs").innerHTML = Array.from({length: BOXES}, (x, i) =>
   `<input inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${i < PICK ? "Number " + (i + 1) : G.extra}"${i < PICK ? "" : ` class="mega"`}>`).join("");
-$("myhint").textContent = withExtra("Five white balls from 1 to 70, then the Mega Ball in the gold box.", "Your six numbers from 1 to 49. Leave out the bonus number, because it is not on your ticket.");
+$("myhint").textContent = G.ticketHint;
 const boxes = [...$("myballs").children];
 let dateChosen = false;
 
@@ -16,9 +16,9 @@ function showCheckDate() {                   // starts on the newest draw, and f
 function readTicket(date) {
   const typed = boxes.map(b => b.value.trim()), nums = typed.map(Number), whites = nums.slice(0, PICK), top = megaTop(date);
   if (typed.some(t => !t)) return `Fill in all ${BOXES} boxes.`;
-  if (typed.some(t => !/^\d+$/.test(t)) || whites.some(n => n < 1 || n > TOP)) return `${EXTRA ? "White balls" : "Numbers"} must be from 1 to ${TOP}.`;
+  if (typed.some(t => !/^\d+$/.test(t)) || whites.some(n => n < 1 || n > TOP)) return `${G.word[0].toUpperCase() + G.word.slice(1)}s must be from 1 to ${TOP}.`;
   if (new Set(whites).size < PICK) return "The same number is there twice.";
-  if (EXTRA && (nums[PICK] < 1 || nums[PICK] > top)) return `The Mega Ball must be from 1 to ${top} for this draw.`;
+  if (EXTRA && (nums[PICK] < 1 || nums[PICK] > top)) return `The ${G.extra} must be from 1 to ${top} for this draw.`;
   return {whites: whites.sort((a, b) => a - b), mega: EXTRA ? nums[PICK] : null};
 }
 function readDraw(date) {
@@ -35,13 +35,14 @@ function prizeText(r, date) {
   if (prize === "Free play") return ["You won a free play", ""];
   if (prize === "Shared") return ["You won a share of the prize pool", "The amount changes with each draw. Check it with the lottery."];
   if (prize === "Jackpot") return ["You won the jackpot", "It is shared if more than one ticket won."];
+  if (typeof prize === "string") return [`You won ${prize}`, "The lottery pays this as a lump sum if more than one ticket won."];
   const amount = "$" + prize.toLocaleString("en-US");
-  return EXTRA ? [`You won at least ${amount}`, "The multiplier on your ticket decides the exact amount. In California, prizes are different."]
-    : [`You won ${amount}`, r.hit === PICK ? "It is shared if more than one ticket won." : ""];
+  return G.multiplier ? [`You won at least ${amount}`, "The multiplier on your ticket decides the exact amount. In California, prizes are different."]
+    : [`You won ${amount}`, r.hit === PICK && !EXTRA ? "It is shared if more than one ticket won." : ""];
 }
 function matchedWords(r) {
-  const many = r.hit === 1 ? "" : "s", extra = `the ${EXTRA ? "Mega Ball" : "bonus number"}`;
-  const parts = [r.hit ? `${r.hit} ${EXTRA ? "white ball" : "number"}${many}` : "", r.mega ? extra : ""].filter(Boolean);
+  const many = r.hit === 1 ? "" : "s", extra = `the ${EXTRA ? G.extra : "bonus number"}`;
+  const parts = [r.hit ? `${r.hit} ${G.word}${many}` : "", r.mega ? extra : ""].filter(Boolean);
   return parts.length ? `You matched ${parts.join(" and ")}` : "You matched nothing";
 }
 function checkTicket() {
@@ -54,7 +55,7 @@ function checkTicket() {
   $("myresult").innerHTML = `<div class="ticket"><strong class="outcome">${title}</strong><p>${matchedWords(r)} in the draw on ${nice(date)}.${note ? " " + note : ""}</p>
     <p class="muted">Your ticket</p><div class="balls">${ticket.whites.map(n => ball(n, draw.whites.includes(n) || gotBonus(n), gotBonus(n))).join("")}${EXTRA ? ball(ticket.mega, r.mega, true) : ""}</div>
     <p class="muted">Drawn</p>${ballsHtml(draw)}
-    <p class="muted">${withExtra("", "This does not check Encore or the Gold Ball Draw. ")}Always confirm a win with the official lottery.</p></div>`;
+    <p class="muted">${G.notChecked}Always confirm a win with the official lottery.</p></div>`;
 }
 $("myticket").onsubmit = e => { e.preventDefault(); checkTicket(); };
 $("mydate").onchange = () => { dateChosen = true; };

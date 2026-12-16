@@ -24,11 +24,35 @@ You choose six numbers from 1 to 49, or take a Quick Pick. A play costs $3. Six 
 
 Prizes and chances are from the Ontario lottery (OLG), checked on 16 December 2026.
 
-We also looked at Ontario's Mega Dice. OLG sells it as Quick Pick only, so players cannot use suggested numbers.
-
 ### Testing the strategies
 
 Each strategy was tested with one ticket on 780 past draws, using the last 100 draws as history. Random picks match 0.735 numbers per ticket. The strategies matched between 0.714 and 0.806. Balanced came out highest, a little above the normal range of luck. With 12 strategies tested, one result like that is not unusual, and it says nothing about the next draw.
+
+## Your chances in Daily Grand
+
+You choose five main numbers from 1 to 49 and a Grand Number from 1 to 7. A play costs $3.
+
+| Match | Chance | Prize |
+|---|---|---|
+| **5 numbers + Grand Number** | **1 in 13,348,188** | **$1,000 a day for life** |
+| 5 numbers | 1 in 2,224,698 | $25,000 a year for life |
+| 4 numbers + Grand Number | 1 in 60,674 | $1,000 |
+| 4 numbers | 1 in 10,112 | $500 |
+| 3 numbers + Grand Number | 1 in 1,411 | $100 |
+| 3 numbers | 1 in 235 | $20 |
+| 2 numbers + Grand Number | 1 in 101 | $10 |
+| 1 number + Grand Number | 1 in 19.7 | $4 |
+| Grand Number only | 1 in 12.3 | Free play |
+| Any prize | 1 in 6.8 | |
+
+- **The Grand Number always wins something**, but usually only a free play or $4.
+- **The two "for life" prizes** are paid as a shared lump sum if more than one ticket wins.
+
+Prizes and chances are from OLG, checked on 16 December 2026.
+
+## Games we did not add
+
+We looked at Ontario's Mega Dice. OLG sells it as Quick Pick only, so players cannot use suggested numbers.
 
 ## Your chances in Mega Millions
 

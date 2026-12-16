@@ -180,3 +180,4 @@ header{padding:24px 0 26px}
 .ball.miss{opacity:.4}
 #myresult .balls{flex-wrap:nowrap}
 #myresult .ball{flex:0 1 42px;min-width:0;width:auto;height:auto;aspect-ratio:1}
+.tiers td:nth-child(2){white-space:normal}
