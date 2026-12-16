@@ -35,14 +35,35 @@ Prizes and chances are from the [official Mega Millions site](https://www.megami
 
 ### How often the page suggests a number
 
-This is a different question, and here the strategy does matter. These figures are for the random tickets (Ticket 2 onwards) of the Hot strategy, using the last 100 draws.
+This is a different question, and here the strategy does matter. The page first makes a pool of 20 white balls and a separate pool of 8 Mega Balls, then picks tickets from them. These figures are for the white balls on the random tickets (Ticket 2 onwards) of the Hot strategy, using the last 100 draws up to 11 December 2026 with no filter on.
 
 | The number was drawn | Chance of it being on a ticket |
 |---|---|
-| 12 times | About 11% |
-| 5 times | About 5% |
+| 12 times | About 29% |
+| 8 times (lowest in the pool) | About 21% |
+| Not in the pool | 0% |
 | With no strategy | 7.1% |
 
-Hot suggests frequently drawn numbers about twice as often. That changes what the page suggests, not what the lottery draws. A number drawn 12 times recently still has a 1 in 14 chance in the next draw, the same as a number that has not come up for months.
+That changes what the page suggests, not what the lottery draws. A number in the pool has a 1 in 14 chance in the next draw, the same as a number outside it.
 
-These figures use the rules in place since 8 April 2025: five white balls from 1 to 70 and one Mega Ball from 1 to 24.
+The chances above use the rules in place since 8 April 2025: five white balls from 1 to 70 and one Mega Ball from 1 to 24.
+
+### The Never Again filter
+
+Never Again removes the last draw's numbers from the white ball pool and the Mega Ball pool. This is how often white balls really repeat from one draw to the next, from 829 pairs of back-to-back draws between 1 January 2019 and 11 December 2026:
+
+| Numbers repeated | Draws | Share | Expected by chance |
+|---|---|---|---|
+| None | 561 | 67.7% | 68.2% |
+| 1 | 240 | 29.0% | 28.0% |
+| 2 | 27 | 3.3% | 3.6% |
+| 3 | 1 | 0.1% | 0.2% |
+| 4 or 5 | 0 | 0% | Almost never |
+| **At least 1** | **268** | **32.3%** | **31.8%** |
+
+- **In about 2 of 3 draws**, nothing repeats, so the filter removes no winning numbers.
+- **In about 1 of 3 draws**, the filter removes at least one winning number, so a ticket cannot match all five.
+
+The Mega Ball repeated in 28 of the 829 pairs (3.4%). Chance would give about 33.
+
+These balance out. A number from the last draw is as likely to come up as any other, so the filter makes the pool smaller without changing a ticket's chance of winning.

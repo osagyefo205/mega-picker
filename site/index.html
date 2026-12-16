@@ -42,6 +42,8 @@
       <select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
   </div>
   <p class="muted" id="about"></p>
+  <fieldset id="filters"><legend>Pattern filters</legend></fieldset>
+  <div id="pool" aria-live="polite"></div>
   <div id="tickets" aria-live="polite"></div>
   <div class="row"><button class="main" id="again">New picks</button></div>
   <p class="notice">Every draw is random. No strategy improves your chance of winning.</p>
@@ -79,6 +81,7 @@
 </main>
 
 <script src="js/draws.js"></script>
+<script src="js/filters.js"></script>
 <script src="js/strategies.js"></script>
 <script src="js/backtest.js"></script>
 <script src="js/app.js"></script>

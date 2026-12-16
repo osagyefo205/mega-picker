@@ -18,6 +18,11 @@ To use it without internet on a PC, copy the whole `site` folder and double-clic
 
 Every draw is random. No strategy improves the chance of winning, and the test on the page compares each one with random picks so you can see this.
 
+## Number pools and filters
+White balls and the Mega Ball are drawn separately, so each has its own pool. Hot, Overdue and the mix use pools of 20 white balls and 8 Mega Balls. Balanced and Less popular use all the numbers. A filter removes numbers from both pools before tickets are made.
+
+- **Never Again:** removes the numbers of the last draw. It makes no difference to Overdue, because numbers just drawn are never overdue.
+
 ## New draws
 Draws are held at about 11 PM US Eastern time on Tuesdays and Fridays. Results are added in two ways:
 
@@ -32,6 +37,7 @@ The history comes from ggdfeed.top and starts on 1 January 2019, the earliest dr
 - `site/index.html`: layout
 - `site/style.css`: design
 - `site/js/draws.js`: draw history, rewritten by `update.py`
+- `site/js/filters.js`: pattern filters; add new ones here
 - `site/js/strategies.js`: how numbers are picked
 - `site/js/backtest.js`: replays a strategy on past draws
 - `site/js/app.js`: dates, draw checks, and everything shown on the page

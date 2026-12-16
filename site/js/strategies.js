@@ -34,12 +34,15 @@ function sumRange(past, win) {
   const s = lastN(past, win).map(d => sum(d.whites)).sort((a, b) => a - b);
   return s.length ? [s[Math.floor(.15 * (s.length - 1))], s[Math.ceil(.85 * (s.length - 1))]] : [15, 340];
 }
-function balancedWhites(range, rnd) {
+function fiveFrom(left, rnd) {               // five different numbers that are still in the pool
+  const set = new Set();
+  while (set.size < 5) { const n = 1 + Math.floor(rnd() * 70); if (left.has(n)) set.add(n); }
+  return [...set];
+}
+function balancedWhites(range, left, rnd) {
   let w;
   for (let tries = 0; tries < 5000; tries++) {
-    const set = new Set();
-    while (set.size < 5) set.add(1 + Math.floor(rnd() * 70));
-    w = [...set];
+    w = fiveFrom(left, rnd);
     const odd = w.filter(n => n % 2).length, low = w.filter(n => n <= 35).length, s = sum(w);
     if ((odd === 2 || odd === 3) && (low === 2 || low === 3) && s >= range[0] && s <= range[1]) break;
   }
@@ -47,45 +50,62 @@ function balancedWhites(range, rnd) {
 }
 // Many people play birthdays and neat patterns. Avoiding them does not change the chance
 // of winning, but makes it less likely that a jackpot is shared.
-function unpopularWhites(rnd) {
+function unpopularWhites(left, rnd) {
   for (;;) {
-    const set = new Set();
-    while (set.size < 5) set.add(1 + Math.floor(rnd() * 70));
-    const w = [...set].sort((a, b) => a - b), steps = w.slice(1).map((n, i) => n - w[i]);
+    const w = fiveFrom(left, rnd).sort((a, b) => a - b), steps = w.slice(1).map((n, i) => n - w[i]);
     const digits = w.map(n => w.filter(m => m % 10 === n % 10).length);
     if (w[1] > 31 && !steps.includes(1) && new Set(steps).size > 1 && Math.max(...digits) <= 2) return w;
   }
 }
-// Three hot numbers, then two overdue ones that are not already chosen.
-function mixWhites(stats, rnd, ranked) {
-  const take = (list, strategy, key, k) => ranked ? [...list].sort(order[strategy]).slice(0, k).map(s => s.n) : weighted(list, key, k, rnd);
-  const hot = take(stats, "hot", "hits", 3);
-  return {hot, overdue: take(stats.filter(s => !hot.includes(s.n)), "overdue", "gap", 2)};
-}
 const RANDOM_ONLY = ["balanced", "unpopular"];      // no fixed first ticket
 const NO_WINDOW = ["overdue", "unpopular"];         // "History to use" makes no difference
-function prepare(past, date, strategy, win) {
-  const top = megaTop(date);
-  if (strategy === "balanced") return {top, range: sumRange(past, win)};
-  if (strategy === "unpopular") return {top};
-  const era = past.filter(d => megaTop(d.date) === top);
-  return {top, whites: tally(past, 70, win, d => d.whites), megas: tally(era, top, win, d => [d.mega])};
+
+// Two pools, because white balls and the Mega Ball are drawn separately: the strategy's best
+// 20 white balls and best 8 Mega Balls. Filters then remove some, and tickets use the rest.
+const POOL = 20, MEGA_POOL = 8, MIX_HOT = 12;                      // the mix pool holds 12 hot and 8 overdue numbers
+const best = (stats, by, k) => [...stats].sort(order[by]).slice(0, k);
+
+function prepare(past, date, strategy, win, filters = []) {
+  const top = megaTop(date), prep = {top};
+  let main, extra = [], megas;
+  if (RANDOM_ONLY.includes(strategy)) {             // these pick from all 70 numbers
+    main = Array.from({length: 70}, (x, i) => ({n: i + 1}));
+    megas = Array.from({length: top}, (x, i) => ({n: i + 1}));
+    if (strategy === "balanced") prep.range = sumRange(past, win);
+  } else {
+    const era = past.filter(d => megaTop(d.date) === top);
+    prep.whites = tally(past, 70, win, d => d.whites);
+    prep.megas = tally(era, top, win, d => [d.mega]);
+    megas = best(prep.megas, strategy === "overdue" ? "overdue" : "hot", MEGA_POOL);
+    if (strategy === "mix") {
+      main = best(prep.whites, "hot", MIX_HOT);
+      extra = best(prep.whites.filter(s => !main.includes(s)), "overdue", POOL - MIX_HOT);
+    } else main = best(prep.whites, strategy, POOL);
+  }
+  prep.pool = [...main, ...extra].map(s => s.n);
+  prep.removed = removedBy(prep.pool, past, filters, "whites");
+  prep.left = new Set(prep.pool.filter(n => !prep.removed.has(n)));
+  prep.main = main.filter(s => prep.left.has(s.n));
+  prep.extra = extra.filter(s => prep.left.has(s.n));
+  prep.megaPool = megas.map(s => s.n);
+  prep.megaRemoved = removedBy(prep.megaPool, past, filters, "mega");
+  prep.megaLeft = megas.filter(s => !prep.megaRemoved.has(s.n));
+  return prep;
 }
 function pick(prep, strategy, rnd, ranked) {
-  let whites, mega, parts;
   if (RANDOM_ONLY.includes(strategy)) {
-    whites = strategy === "balanced" ? balancedWhites(prep.range, rnd) : unpopularWhites(rnd);
-    mega = 1 + Math.floor(rnd() * prep.top);
-  } else {
-    const by = strategy === "overdue" ? "overdue" : "hot", key = by === "hot" ? "hits" : "gap";
-    if (strategy === "mix") { parts = mixWhites(prep.whites, rnd, ranked); whites = [...parts.hot, ...parts.overdue]; }
-    else whites = ranked ? [...prep.whites].sort(order[by]).slice(0, 5).map(s => s.n) : weighted(prep.whites, key, 5, rnd);
-    mega = ranked ? [...prep.megas].sort(order[by])[0].n : weighted(prep.megas, key, 1, rnd)[0];
+    const w = strategy === "balanced" ? balancedWhites(prep.range, prep.left, rnd) : unpopularWhites(prep.left, rnd);
+    return {whites: w.sort((a, b) => a - b), mega: prep.megaLeft[Math.floor(rnd() * prep.megaLeft.length)].n};
   }
-  return {whites: whites.sort((a, b) => a - b), mega, parts};
+  // "main", "extra" and "megaLeft" are already in ranked order
+  const take = (list, by, k) => ranked ? list.slice(0, k).map(s => s.n) : weighted(list, by === "hot" ? "hits" : "gap", k, rnd);
+  const by = strategy === "overdue" ? "overdue" : "hot";
+  const parts = strategy === "mix" ? {hot: take(prep.main, "hot", 3), overdue: take(prep.extra, "overdue", 2)} : null;
+  const whites = parts ? [...parts.hot, ...parts.overdue] : take(prep.main, by, 5);
+  return {whites: whites.sort((a, b) => a - b), mega: take(prep.megaLeft, by, 1)[0], parts};
 }
-function makeTickets(past, date, strategy, win, count, seed) {
-  const prep = prepare(past, date, strategy, win), rnd = random(seed), out = [], seen = new Set();
+function makeTickets(past, date, strategy, win, count, seed, filters) {
+  const prep = prepare(past, date, strategy, win, filters), rnd = random(seed), out = [], seen = new Set();
   while (out.length < count) {
     const t = pick(prep, strategy, rnd, out.length === 0), key = t.whites + "|" + t.mega;
     if (!seen.has(key)) { seen.add(key); out.push(t); }

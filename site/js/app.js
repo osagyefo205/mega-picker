@@ -52,9 +52,9 @@ function mergeDraws() {
 const $ = id => document.getElementById(id);
 const ballsHtml = d => `<div class="balls">${d.whites.map(n => `<span class="ball">${n}</span>`).join("")}<span class="ball mega" aria-label="Mega Ball ${d.mega}">${d.mega}</span></div>`;
 const ABOUT = {
-  hot: "Ticket 1 uses the numbers drawn most often. Other tickets are random, leaning towards numbers drawn often.",
-  overdue: "Ticket 1 uses the numbers that have waited longest. Other tickets are random, leaning towards long waits. This always looks at all draws.",
-  mix: "Three numbers drawn most often and two that have waited longest. Ticket 1 uses the top ones. Other tickets are random, leaning the same way.",
+  hot: "The pools are the 20 white balls and 8 Mega Balls drawn most often. Ticket 1 uses the top ones. Other tickets are random picks from the pools, leaning towards numbers drawn often.",
+  overdue: "The pools are the 20 white balls and 8 Mega Balls that have waited longest. Ticket 1 uses the top ones. Other tickets are random picks from the pools, leaning towards long waits. This always looks at all draws.",
+  mix: "The white ball pool is 12 numbers drawn most often and 8 that have waited longest. Each ticket takes three of the first and two of the second. The Mega Ball pool is the 8 drawn most often. Ticket 1 uses the top ones.",
   unpopular: "Random tickets with at least four numbers above 31 and no obvious pattern, because many people play birthdays. The chance of winning is the same, but a jackpot is less likely to be shared. Past draws are not used.",
   balanced: "Random tickets with a mix of odd and even, low and high, and a total close to what is usually drawn."
 };
@@ -87,10 +87,21 @@ function reason(t, prep, strategy) {
   const key = strategy === "hot" ? "hits" : "gap", v = s.map(x => x[key]);
   return (strategy === "hot" ? "Times drawn: " : "Draws since last seen: ") + v.slice(0, 5).join(", ") + `; Mega Ball ${v[5]}.`;
 }
-function options() { return {strategy: $("strategy").value, win: +$("window").value, count: +$("count").value}; }
+const filtersOn = () => FILTERS.filter(f => $("filter-" + f.id).checked).map(f => f.id);
+function poolHtml(title, pool, removed, limit, filters) {
+  const out = [...removed].sort((a, b) => a - b);
+  return `<p><strong>${title}: ${pool.length - out.length} of ${pool.length} left</strong>` +
+    (filters.length ? `<br><span class="muted">${out.length ? "Removed: " + out.join(", ") : "The filter found nothing to remove from this pool."}</span>` : "") + "</p>" +
+    (pool.length > limit ? "" : `<div class="pool">${pool.map(n => removed.has(n) ? `<s aria-label="${n} removed">${n}</s>` : `<span>${n}</span>`).join("")}</div>`);
+}
+function showPool(prep, filters) {
+  $("pool").innerHTML = poolHtml("White ball pool", prep.pool, prep.removed, POOL, filters) + poolHtml("Mega Ball pool", prep.megaPool, prep.megaRemoved, MEGA_POOL, filters);
+}
+function options() { return {filters: filtersOn(), strategy: $("strategy").value, win: +$("window").value, count: +$("count").value}; }
 function showTickets() {
   const o = options(), date = nextDate();
-  const {prep, tickets} = makeTickets(draws, date, o.strategy, o.win, o.count, seed);
+  const {prep, tickets} = makeTickets(draws, date, o.strategy, o.win, o.count, seed, o.filters);
+  showPool(prep, o.filters);
   $("about").textContent = ABOUT[o.strategy];
   $("window").disabled = NO_WINDOW.includes(o.strategy);
   $("again").disabled = !RANDOM_ONLY.includes(o.strategy) && o.count === 1;
@@ -100,12 +111,12 @@ function showTickets() {
 function showBacktest() {
   const o = options();
   if (draws.length <= WARMUP) { $("backtest").innerHTML = `<p>More than ${WARMUP} draws are needed for this test.</p>`; return; }
-  const r = backtest(draws, o.strategy, NO_WINDOW.includes(o.strategy) ? 0 : o.win), avg = r.whites / r.n, exp = 25 / 70;
+  const r = backtest(draws, o.strategy, NO_WINDOW.includes(o.strategy) ? 0 : o.win, o.filters), avg = r.whites / r.n, exp = 25 / 70;
   const variance = CHANCE.reduce((a, p, k) => a + p * (k - exp) ** 2, 0);
   const z = (avg - exp) / Math.sqrt(variance / r.n);
   const verdict = Math.abs(z) < 2 ? "This is within the normal range of luck. There is no real difference from random picks."
     : `This is a little ${z > 0 ? "above" : "below"} the normal range of luck. With several strategies and settings to try, that happens by chance now and then, and it says nothing about future draws.`;
-  $("backtest").innerHTML = `<p>One ticket for each of the last ${r.n} draws${o.strategy === "unpopular" ? "" : ", picked using only the draws before it"}.</p>
+  $("backtest").innerHTML = `<p>One ticket for each of the last ${r.n} draws${o.strategy === "unpopular" ? "" : ", picked using only the draws before it"}.${o.filters.length ? " Filter on: " + FILTERS.filter(f => o.filters.includes(f.id)).map(f => f.name).join(", ") + "." : ""}</p>
     <div class="stats"><div><span class="muted">White balls matched per ticket</span><b>${avg.toFixed(3)}</b><span class="muted">Random picks: ${exp.toFixed(3)}</span></div>
     <div><span class="muted">Mega Ball matched</span><b>${(100 * r.mega / r.n).toFixed(1)}%</b><span class="muted">Random picks: ${(100 * r.megaChance / r.n).toFixed(1)}%</span></div></div>
     <p>${verdict}</p>
