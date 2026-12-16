@@ -23,7 +23,8 @@ button:disabled,select:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:4px 12px}
 legend{font-size:.9rem;font-weight:600;padding:0 4px}
-.tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+#filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px}
+.tick{padding:4px 0;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .tick input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--btn)}
 .tick small{display:block;font-weight:400;color:var(--muted)}
 .pool{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}

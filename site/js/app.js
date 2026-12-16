@@ -91,7 +91,7 @@ const filtersOn = () => FILTERS.filter(f => $("filter-" + f.id).checked).map(f =
 function poolHtml(title, pool, removed, limit, filters) {
   const out = [...removed].sort((a, b) => a - b);
   return `<p><strong>${title}: ${pool.length - out.length} of ${pool.length} left</strong>` +
-    (filters.length ? `<br><span class="muted">${out.length ? "Removed: " + out.join(", ") : "The filter found nothing to remove from this pool."}</span>` : "") + "</p>" +
+    (filters.length ? `<br><span class="muted">${out.length ? "Removed: " + out.join(", ") : "Nothing to remove from this pool."}</span>` : "") + "</p>" +
     (pool.length > limit ? "" : `<div class="pool">${pool.map(n => removed.has(n) ? `<s aria-label="${n} removed">${n}</s>` : `<span>${n}</span>`).join("")}</div>`);
 }
 function showPool(prep, filters) {
@@ -106,17 +106,19 @@ function showTickets() {
   $("window").disabled = NO_WINDOW.includes(o.strategy);
   $("again").disabled = !RANDOM_ONLY.includes(o.strategy) && o.count === 1;
   $("tickets").innerHTML = `<p>For the draw on <strong>${nice(date)}</strong></p>` + tickets.map((t, i) =>
-    `<div class="ticket"><strong>Ticket ${i + 1}</strong>${ballsHtml(t)}<p class="muted">${reason(t, prep, o.strategy)}</p></div>`).join("");
+    `<div class="ticket"><strong>Ticket ${i + 1}</strong>${ballsHtml(t)}<p class="muted">${reason(t, prep, o.strategy)}</p></div>`).join("") + (tickets.length === o.count ? "" : `<p class="notice">${tickets.length ? "The filters leave too few numbers for more different tickets." : "The filters leave too few numbers to make a ticket. Turn one off."}</p>`);
 }
 function showBacktest() {
   const o = options();
   if (draws.length <= WARMUP) { $("backtest").innerHTML = `<p>More than ${WARMUP} draws are needed for this test.</p>`; return; }
-  const r = backtest(draws, o.strategy, NO_WINDOW.includes(o.strategy) ? 0 : o.win, o.filters), avg = r.whites / r.n, exp = 25 / 70;
+  const r = backtest(draws, o.strategy, NO_WINDOW.includes(o.strategy) ? 0 : o.win, o.filters);
+  if (!r.n) { $("backtest").innerHTML = "<p>The filters leave too few numbers to test this strategy.</p>"; return; }
+  const avg = r.whites / r.n, exp = 25 / 70;
   const variance = CHANCE.reduce((a, p, k) => a + p * (k - exp) ** 2, 0);
   const z = (avg - exp) / Math.sqrt(variance / r.n);
   const verdict = Math.abs(z) < 2 ? "This is within the normal range of luck. There is no real difference from random picks."
     : `This is a little ${z > 0 ? "above" : "below"} the normal range of luck. With several strategies and settings to try, that happens by chance now and then, and it says nothing about future draws.`;
-  $("backtest").innerHTML = `<p>One ticket for each of the last ${r.n} draws${o.strategy === "unpopular" ? "" : ", picked using only the draws before it"}.${o.filters.length ? " Filter on: " + FILTERS.filter(f => o.filters.includes(f.id)).map(f => f.name).join(", ") + "." : ""}</p>
+  $("backtest").innerHTML = `<p>One ticket for each of ${r.skipped ? "" : "the last "}${r.n} draws${o.strategy === "unpopular" ? "" : ", picked using only the draws before it"}.${o.filters.length ? " Filters on: " + FILTERS.filter(f => o.filters.includes(f.id)).map(f => f.name).join(", ") + "." : ""}${r.skipped ? ` In ${r.skipped} more draws, the filters left too few numbers to make a ticket.` : ""}</p>
     <div class="stats"><div><span class="muted">White balls matched per ticket</span><b>${avg.toFixed(3)}</b><span class="muted">Random picks: ${exp.toFixed(3)}</span></div>
     <div><span class="muted">Mega Ball matched</span><b>${(100 * r.mega / r.n).toFixed(1)}%</b><span class="muted">Random picks: ${(100 * r.megaChance / r.n).toFixed(1)}%</span></div></div>
     <p>${verdict}</p>

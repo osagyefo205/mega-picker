@@ -67,3 +67,16 @@ Never Again removes the last draw's numbers from the white ball pool and the Meg
 The Mega Ball repeated in 28 of the 829 pairs (3.4%). Chance would give about 33.
 
 These balance out. A number from the last draw is as likely to come up as any other, so the filter makes the pool smaller without changing a ticket's chance of winning.
+
+### The other filters
+
+Tested on the 730 draws before 12 December 2026 that have at least 100 earlier draws. "Right" means that none of the removed white balls came up in the next draw.
+
+| Filter | White balls removed (average) | Filter was right | Expected by chance |
+|---|---|---|---|
+| Too Hot | 3 | 83% | 80% |
+| No Neighbours | 9 | 51% | 49% |
+| Long Gone | 7 | 59% | 60% |
+| No Birthdays | 31 | 4% | 5% |
+
+All are close to chance, so none of them improves the chance of winning. No Birthdays has one practical use: many people play dates, so a jackpot won with higher numbers is less likely to be shared.

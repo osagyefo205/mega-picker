@@ -21,7 +21,15 @@ Every draw is random. No strategy improves the chance of winning, and the test o
 ## Number pools and filters
 White balls and the Mega Ball are drawn separately, so each has its own pool. Hot, Overdue and the mix use pools of 20 white balls and 8 Mega Balls. Balanced and Less popular use all the numbers. A filter removes numbers from both pools before tickets are made.
 
-- **Never Again:** removes the numbers of the last draw. It makes no difference to Overdue, because numbers just drawn are never overdue.
+| Filter | What it removes |
+|---|---|
+| **Never Again** | The numbers of the last draw |
+| **Too Hot** | Numbers drawn 2 or more times in the last 5 draws |
+| **No Neighbours** | Numbers right next to those of the last draw |
+| **Long Gone** | White balls not seen for 30 or more draws, Mega Balls not seen for 50 or more |
+| **No Birthdays** | White balls 1 to 31 |
+
+Never Again and Too Hot usually make no difference to Overdue, because numbers drawn recently are not overdue. With several filters on, a pool can run out of numbers; the page then asks you to turn one off. No filter improves the chance of winning.
 
 ## New draws
 Draws are held at about 11 PM US Eastern time on Tuesdays and Fridays. Results are added in two ways:

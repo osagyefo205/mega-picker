@@ -41,7 +41,9 @@ function fiveFrom(left, rnd) {               // five different numbers that are 
 }
 function balancedWhites(range, left, rnd) {
   let w;
-  for (let tries = 0; tries < 5000; tries++) {
+  const lows = [...left].filter(n => n <= 35).length;
+  const tries = lows < 2 || left.size - lows < 2 ? 1 : 5000;      // filters can make the mix impossible
+  for (let i = 0; i < tries; i++) {
     w = fiveFrom(left, rnd);
     const odd = w.filter(n => n % 2).length, low = w.filter(n => n <= 35).length, s = sum(w);
     if ((odd === 2 || odd === 3) && (low === 2 || low === 3) && s >= range[0] && s <= range[1]) break;
@@ -51,10 +53,10 @@ function balancedWhites(range, left, rnd) {
 // Many people play birthdays and neat patterns. Avoiding them does not change the chance
 // of winning, but makes it less likely that a jackpot is shared.
 function unpopularWhites(left, rnd) {
-  for (;;) {
+  for (let tries = 1; ; tries++) {
     const w = fiveFrom(left, rnd).sort((a, b) => a - b), steps = w.slice(1).map((n, i) => n - w[i]);
     const digits = w.map(n => w.filter(m => m % 10 === n % 10).length);
-    if (w[1] > 31 && !steps.includes(1) && new Set(steps).size > 1 && Math.max(...digits) <= 2) return w;
+    if (w[1] > 31 && !steps.includes(1) && new Set(steps).size > 1 && Math.max(...digits) <= 2 || tries === 5000) return w;
   }
 }
 const RANDOM_ONLY = ["balanced", "unpopular"];      // no fixed first ticket
@@ -104,9 +106,15 @@ function pick(prep, strategy, rnd, ranked) {
   const whites = parts ? [...parts.hot, ...parts.overdue] : take(prep.main, by, 5);
   return {whites: whites.sort((a, b) => a - b), mega: take(prep.megaLeft, by, 1)[0], parts};
 }
+// Filters can leave too few numbers for a ticket.
+function enough(prep, strategy) {
+  if (!prep.megaLeft.length) return false;
+  return strategy === "mix" ? prep.main.length >= 3 && prep.extra.length >= 2 : prep.left.size >= 5;
+}
 function makeTickets(past, date, strategy, win, count, seed, filters) {
   const prep = prepare(past, date, strategy, win, filters), rnd = random(seed), out = [], seen = new Set();
-  while (out.length < count) {
+  if (!enough(prep, strategy)) return {prep, tickets: out};
+  for (let tries = 0; out.length < count && tries < 500; tries++) {
     const t = pick(prep, strategy, rnd, out.length === 0), key = t.whites + "|" + t.mega;
     if (!seen.has(key)) { seen.add(key); out.push(t); }
   }
