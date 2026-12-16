@@ -80,3 +80,30 @@ Tested on the 730 draws before 12 December 2026 that have at least 100 earlier d
 | No Birthdays | 31 | 4% | 5% |
 
 All are close to chance, so none of them improves the chance of winning. No Birthdays has one practical use: many people play dates, so a jackpot won with higher numbers is less likely to be shared.
+
+### Playing several tickets
+
+Tickets with the same Mega Ball win or lose together. The page therefore gives every ticket a different Mega Ball when the pool allows it, in all strategies. This is the chance that at least one ticket wins a prize:
+
+| Tickets | Hot, when Mega Balls could repeat | Any strategy, with different Mega Balls |
+|---|---|---|
+| 1 | About 4.3% | About 4.3% |
+| 3 | About 11% | About 13% |
+| 5 | About 16% | About 21.5% |
+
+- **This is not more money on average.** You win something more often, but are less likely to win with two tickets at once.
+- **Most prizes are small.** Five tickets cost $25, and the most common prize is $10 to $50.
+- **The jackpot chance of each ticket is the same.**
+
+The Spread strategy also avoids repeating white balls. That adds almost nothing to these figures; the Mega Ball makes the difference.
+
+### Looking for a better strategy
+
+On 16 December 2026 we tested 285 strategies on 730 past draws. The winners were chosen on the older half, then tested on the newer half. Random picks match 0.357 white balls per ticket.
+
+| | Older half | Newer half |
+|---|---|---|
+| 10 best | 0.435 | 0.386 |
+| 10 worst | 0.296 | 0.361 |
+
+The best and the worst both moved back towards random, and the difference left is within the normal range of luck. None of them can be relied on.

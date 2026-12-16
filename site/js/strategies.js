@@ -59,8 +59,8 @@ function unpopularWhites(left, rnd) {
     if (w[1] > 31 && !steps.includes(1) && new Set(steps).size > 1 && Math.max(...digits) <= 2 || tries === 5000) return w;
   }
 }
-const RANDOM_ONLY = ["balanced", "unpopular"];      // no fixed first ticket
-const NO_WINDOW = ["overdue", "unpopular"];         // "History to use" makes no difference
+const RANDOM_ONLY = ["balanced", "unpopular", "spread"];      // no fixed first ticket
+const NO_WINDOW = ["overdue", "unpopular", "spread"];         // "History to use" makes no difference
 
 // Two pools, because white balls and the Mega Ball are drawn separately: the strategy's best
 // 20 white balls and best 8 Mega Balls. Filters then remove some, and tickets use the rest.
@@ -96,7 +96,8 @@ function prepare(past, date, strategy, win, filters = []) {
 }
 function pick(prep, strategy, rnd, ranked) {
   if (RANDOM_ONLY.includes(strategy)) {
-    const w = strategy === "balanced" ? balancedWhites(prep.range, prep.left, rnd) : unpopularWhites(prep.left, rnd);
+    const w = strategy === "balanced" ? balancedWhites(prep.range, prep.left, rnd)
+      : strategy === "spread" ? fiveFrom(prep.left, rnd) : unpopularWhites(prep.left, rnd);
     return {whites: w.sort((a, b) => a - b), mega: prep.megaLeft[Math.floor(rnd() * prep.megaLeft.length)].n};
   }
   // "main", "extra" and "megaLeft" are already in ranked order
@@ -111,12 +112,23 @@ function enough(prep, strategy) {
   if (!prep.megaLeft.length) return false;
   return strategy === "mix" ? prep.main.length >= 3 && prep.extra.length >= 2 : prep.left.size >= 5;
 }
+// Every ticket gets its own Mega Ball while the pool has unused ones, because tickets that share
+// a Mega Ball win or lose together. "Spread" also never repeats a white ball while enough are left.
 function makeTickets(past, date, strategy, win, count, seed, filters) {
   const prep = prepare(past, date, strategy, win, filters), rnd = random(seed), out = [], seen = new Set();
+  const usedWhites = new Set(), usedMegas = new Set();
   if (!enough(prep, strategy)) return {prep, tickets: out};
   for (let tries = 0; out.length < count && tries < 500; tries++) {
-    const t = pick(prep, strategy, rnd, out.length === 0), key = t.whites + "|" + t.mega;
-    if (!seen.has(key)) { seen.add(key); out.push(t); }
+    const now = {...prep}, newMegas = prep.megaLeft.filter(s => !usedMegas.has(s.n));
+    if (newMegas.length) now.megaLeft = newMegas;
+    if (strategy === "spread") {
+      const newWhites = [...prep.left].filter(n => !usedWhites.has(n));
+      if (newWhites.length >= 5) now.left = new Set(newWhites);
+    }
+    const t = pick(now, strategy, rnd, out.length === 0), key = t.whites + "|" + t.mega;
+    if (seen.has(key)) continue;
+    t.shared = t.whites.some(n => usedWhites.has(n)) || usedMegas.has(t.mega);
+    seen.add(key); out.push(t); usedMegas.add(t.mega); t.whites.forEach(n => usedWhites.add(n));
   }
   return {prep, tickets: out};
 }

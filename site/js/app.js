@@ -55,6 +55,7 @@ const ABOUT = {
   hot: "The pools are the 20 white balls and 8 Mega Balls drawn most often. Ticket 1 uses the top ones. Other tickets are random picks from the pools, leaning towards numbers drawn often.",
   overdue: "The pools are the 20 white balls and 8 Mega Balls that have waited longest. Ticket 1 uses the top ones. Other tickets are random picks from the pools, leaning towards long waits. This always looks at all draws.",
   mix: "The white ball pool is 12 numbers drawn most often and 8 that have waited longest. Each ticket takes three of the first and two of the second. The Mega Ball pool is the 8 drawn most often. Ticket 1 uses the top ones.",
+  spread: "Random tickets that share no numbers with each other, so together they cover as many numbers as possible. Past draws are not used.",
   unpopular: "Random tickets with at least four numbers above 31 and no obvious pattern, because many people play birthdays. The chance of winning is the same, but a jackpot is less likely to be shared. Past draws are not used.",
   balanced: "Random tickets with a mix of odd and even, low and high, and a total close to what is usually drawn."
 };
@@ -79,6 +80,7 @@ function reason(t, prep, strategy) {
     return `${odd} odd and ${5 - odd} even, ${low} low and ${5 - low} high, total ${sum(t.whites)} (usual range ${prep.range[0]} to ${prep.range[1]}).`;
   }
   if (strategy === "unpopular") return `${t.whites.filter(n => n > 31).length} numbers above 31, none next to each other.`;
+  if (strategy === "spread") return t.shared ? "The filters left too few numbers, so this ticket shares some with another." : "Shares no numbers with the tickets above.";
   if (strategy === "mix") {
     const list = (nums, key) => [...nums].sort((a, b) => a - b).map(n => `${n} (${prep.whites[n - 1][key]})`).join(", ");
     return `Hot, with times drawn: ${list(t.parts.hot, "hits")}. Overdue, with draws waited: ${list(t.parts.overdue, "gap")}. Mega Ball drawn ${prep.megas[t.mega - 1].hits} times.`;
@@ -106,7 +108,7 @@ function showTickets() {
   $("window").disabled = NO_WINDOW.includes(o.strategy);
   $("again").disabled = !RANDOM_ONLY.includes(o.strategy) && o.count === 1;
   $("tickets").innerHTML = `<p>For the draw on <strong>${nice(date)}</strong></p>` + tickets.map((t, i) =>
-    `<div class="ticket"><strong>Ticket ${i + 1}</strong>${ballsHtml(t)}<p class="muted">${reason(t, prep, o.strategy)}</p></div>`).join("") + (tickets.length === o.count ? "" : `<p class="notice">${tickets.length ? "The filters leave too few numbers for more different tickets." : "The filters leave too few numbers to make a ticket. Turn one off."}</p>`);
+    `<div class="ticket"><strong>Ticket ${i + 1}</strong>${ballsHtml(t)}<p class="muted">${o.strategy === "spread" && !i ? "Five random numbers and a Mega Ball." : reason(t, prep, o.strategy)}</p></div>`).join("") + (tickets.length === o.count ? "" : `<p class="notice">${tickets.length ? "The filters leave too few numbers for more different tickets." : "The filters leave too few numbers to make a ticket. Turn one off."}</p>`);
 }
 function showBacktest() {
   const o = options();
@@ -118,10 +120,10 @@ function showBacktest() {
   const z = (avg - exp) / Math.sqrt(variance / r.n);
   const verdict = Math.abs(z) < 2 ? "This is within the normal range of luck. There is no real difference from random picks."
     : `This is a little ${z > 0 ? "above" : "below"} the normal range of luck. With several strategies and settings to try, that happens by chance now and then, and it says nothing about future draws.`;
-  $("backtest").innerHTML = `<p>One ticket for each of ${r.skipped ? "" : "the last "}${r.n} draws${o.strategy === "unpopular" ? "" : ", picked using only the draws before it"}.${o.filters.length ? " Filters on: " + FILTERS.filter(f => o.filters.includes(f.id)).map(f => f.name).join(", ") + "." : ""}${r.skipped ? ` In ${r.skipped} more draws, the filters left too few numbers to make a ticket.` : ""}</p>
+  $("backtest").innerHTML = `<p>One ticket for each of ${r.skipped ? "" : "the last "}${r.n} draws${["unpopular", "spread"].includes(o.strategy) ? "" : ", picked using only the draws before it"}.${o.filters.length ? " Filters on: " + FILTERS.filter(f => o.filters.includes(f.id)).map(f => f.name).join(", ") + "." : ""}${r.skipped ? ` In ${r.skipped} more draws, the filters left too few numbers to make a ticket.` : ""}</p>
     <div class="stats"><div><span class="muted">White balls matched per ticket</span><b>${avg.toFixed(3)}</b><span class="muted">Random picks: ${exp.toFixed(3)}</span></div>
     <div><span class="muted">Mega Ball matched</span><b>${(100 * r.mega / r.n).toFixed(1)}%</b><span class="muted">Random picks: ${(100 * r.megaChance / r.n).toFixed(1)}%</span></div></div>
-    <p>${verdict}</p>
+    <p>${verdict}${o.strategy === "spread" ? " This test plays one ticket per draw, so it cannot show the effect of spreading several." : ""}</p>
     <table><thead><tr><th>White balls matched</th><th class="n">This strategy</th><th class="n">Random picks</th></tr></thead><tbody>${
     r.table.map((c, k) => `<tr><td>${k}</td><td class="n">${c}</td><td class="n">${CHANCE[k] * r.n < 1 ? "under 1" : (CHANCE[k] * r.n).toFixed(0)}</td></tr>`).join("")}</tbody></table>`;
 }

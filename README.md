@@ -15,11 +15,14 @@ To use it without internet on a PC, copy the whole `site` folder and double-clic
 - **Hot and overdue mix:** three hot numbers and two overdue ones.
 - **Balanced:** random numbers with a mix of odd and even, low and high, and a usual total.
 - **Less popular:** random numbers, mostly above 31, that fewer people are likely to play. A jackpot is less likely to be shared, but the chance of winning it is the same.
+- **Spread:** random tickets that share no numbers with each other.
 
-Every draw is random. No strategy improves the chance of winning, and the test on the page compares each one with random picks so you can see this.
+Every draw is random. No strategy makes a ticket more likely to win, and the test on the page compares each one with random picks so you can see this.
+
+Every strategy gives each ticket a different Mega Ball when the pool allows it. Tickets with the same Mega Ball win or lose together, so this makes it a little more likely that at least one wins a prize.
 
 ## Number pools and filters
-White balls and the Mega Ball are drawn separately, so each has its own pool. Hot, Overdue and the mix use pools of 20 white balls and 8 Mega Balls. Balanced and Less popular use all the numbers. A filter removes numbers from both pools before tickets are made.
+White balls and the Mega Ball are drawn separately, so each has its own pool. Hot, Overdue and the mix use pools of 20 white balls and 8 Mega Balls. Balanced, Less popular and Spread use all the numbers. A filter removes numbers from both pools before tickets are made.
 
 | Filter | What it removes |
 |---|---|
