@@ -121,6 +121,16 @@
 </section>
 
 <section role="tabpanel" id="panel-past" aria-labelledby="tab-past">
+  <h2>Check my ticket</h2>
+  <form id="myticket" novalidate>
+    <label>Draw date
+      <input id="mydate" type="date"></label>
+    <fieldset><legend>Your numbers</legend>
+      <div id="myballs"></div>
+      <p class="muted" id="myhint"></p></fieldset>
+    <button class="main">Check</button>
+  </form>
+  <div id="myresult" role="status"></div>
   <h2>Past draws</h2>
   <div class="find">
     <label>Month
@@ -151,6 +161,7 @@
 <script src="js/update.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/saved.js"></script>
+<script src="js/ticket.js"></script>
 <script src="js/buttons.js"></script>
 </body>
 </html>

@@ -166,3 +166,17 @@ header{padding:24px 0 26px}
 .columns>div{min-width:0}
 #panel-backtest,#panel-past,#panel-archive{max-width:720px}
 }
+
+/* Check my ticket */
+#myticket{display:grid;gap:14px;max-width:420px;margin-bottom:16px}
+#myticket fieldset{border:0;padding:0;margin:0;min-width:0}
+#myticket legend{padding:0;margin-bottom:4px;font-weight:600}
+#myticket .main{justify-self:start;width:auto}
+#myballs{display:flex;gap:6px}
+#myballs input{flex:1 1 0;min-width:0;padding:8px 2px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+#myballs .mega{border:2px solid var(--gold)}
+#myresult .outcome{font-size:1.2rem}
+#myresult{margin-bottom:32px;max-width:420px}
+.ball.miss{opacity:.4}
+#myresult .balls{flex-wrap:nowrap}
+#myresult .ball{flex:0 1 42px;min-width:0;width:auto;height:auto;aspect-ratio:1}

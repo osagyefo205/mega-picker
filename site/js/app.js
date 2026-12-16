@@ -297,4 +297,4 @@ function showHistory() {
     list.slice(0, shown).map(d => `<tr><td>${nice(d.date)}</td><td><b>${d.whites.map(pad).join("-")}</b> <span class="mb">${G.short}:<b>${pad(d.mega)}</b></span></td></tr>`).join("")}</tbody></table>` : "";
   $("more").hidden = list.length <= shown;
 }
-function showAll() { mergeDraws(); if (!draws.length) return; showLatest(); showTickets(); showBacktest(); showFrequency(); fillMonths(); showHistory(); showSaved(); }
+function showAll() { mergeDraws(); if (!draws.length) return; showLatest(); showTickets(); showBacktest(); showFrequency(); fillMonths(); showHistory(); showSaved(); showCheckDate(); }

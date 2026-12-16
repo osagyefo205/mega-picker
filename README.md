@@ -37,6 +37,9 @@ The Backtest tab plays the chosen strategy on past draws, with the number of tic
 ## Archive
 The Archive tab lists past draws with the tickets the chosen strategy would have predicted, 1 to 5 per draw as set in the Picks tab, and how many numbers each one matched. These predictions were not saved at the time. They are worked out now, using only the draws before each one, like the backtest.
 
+## Check my ticket
+At the top of the Draws tab, type the numbers you played and choose the draw date. The page shows what matched and the prize. For Lotto 6/49 it does not check Encore or the Gold Ball Draw. The numbers are not saved or sent anywhere. Always confirm a win with the official lottery.
+
 ## Saved predictions
 **Save these picks** in the Picks tab keeps the tickets on the screen for the next draw. After the draw, the Archive tab shows how many numbers each one matched. **Download file** saves those of the chosen game as `lotto-649-predictions.csv` or `mega-millions-predictions.csv`, which opens in Excel or Google Sheets.
 
@@ -76,6 +79,7 @@ The history comes from ggdfeed.top and starts in January 2019, the earliest mont
 - `site/js/app.js`: dates, draw checks, and everything shown on the page
 - `site/js/tabs.js`: the tabs: Picks, Backtest, Archive, Charts and Draws
 - `site/js/saved.js`: saves picks on the device and makes the predictions file
+- `site/js/ticket.js`: checks a ticket the visitor types in
 - `site/js/update.js`: fetches a new draw when one is due
 - `site/js/buttons.js`: what buttons and menus do; starts the page, so it loads last
 - `.github/workflows/pages.yml`: scheduled update and publishing
