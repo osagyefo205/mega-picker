@@ -36,6 +36,24 @@ class Parse(unittest.TestCase):
         self.assertEqual(u.parse(page, 2025, 4)["2025-04-04"][-1], 25)
 
 
+class Lotto649(unittest.TestCase):
+    def row(self, nums, bonus):
+        return (f"<tr><td>Sat Nov 28, 2026</td><td><b>{nums} <font>BB:</font><font> {bonus}</font></b></td></tr>")
+
+    def test_normal_row(self):
+        self.assertEqual(u.parse(self.row("09-15-19-22-37-46", "14"), 2026, 11, u.LOTTO),
+                         {"2026-11-28": [9, 15, 19, 22, 37, 46, 14]})
+
+    def test_impossible_numbers(self):
+        for nums, bonus in (("09-09-19-22-37-46", "14"), ("09-15-19-22-37-50", "14"),
+                            ("09-15-19-22-37-46", "46"), ("09-15-19-22-37-46", "50")):
+            with self.assertRaises(ValueError):
+                u.parse(self.row(nums, bonus), 2026, 11, u.LOTTO)
+
+    def test_other_game_gives_nothing(self):
+        self.assertEqual(u.parse(row("Fri Nov 27, 2026", "08-16-18-33-48", "19"), 2026, 11, u.LOTTO), {})
+
+
 class Update(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -47,7 +65,7 @@ class Update(unittest.TestCase):
 
     def run_update(self, get):
         with contextlib.redirect_stdout(io.StringIO()):
-            return u.update(self.path, self.csv, today=dt.date(2026, 11, 30), get=get, pause=0)
+            return u.update(u.MEGA, self.path, self.csv, today=dt.date(2026, 11, 30), get=get, pause=0)
 
     def read(self):
         with open(self.path) as f:
@@ -55,21 +73,21 @@ class Update(unittest.TestCase):
 
     def test_second_run_adds_nothing(self):
         page = row("Fri Nov 27, 2026", "08-16-18-33-48", "19")
-        self.assertEqual(self.run_update(lambda y, m: page), 1)
+        self.assertEqual(self.run_update(lambda y, m, g: page), 1)
         first = self.read()
         self.assertTrue(first.startswith("<a>") and first.endswith("<b>"))
-        self.assertEqual(self.run_update(lambda y, m: page), 0)
+        self.assertEqual(self.run_update(lambda y, m, g: page), 0)
         self.assertEqual(self.read(), first)
 
     def test_csv_matches_draws(self):
         page = row("Fri Nov 27, 2026", "08-16-18-33-48", "19")
-        self.run_update(lambda y, m: page)
+        self.run_update(lambda y, m, g: page)
         with open(self.csv) as f:
             self.assertEqual(f.read().splitlines(), [
                 "date,ball1,ball2,ball3,ball4,ball5,mega_ball", "2026-11-27,8,16,18,33,48,19"])
 
     def test_failed_fetch_changes_nothing(self):
-        def fail(y, m):
+        def fail(y, m, g):
             raise OSError("offline")
         before = self.read()
         with self.assertRaises(OSError):

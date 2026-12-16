@@ -3,34 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mega Millions Number Picker</title>
+<title>Lotto 6/49 Number Picker</title>
+<meta name="description" content="Past Lotto 6/49 and Mega Millions draws, number strategies and a backtest. Every draw is random.">
+<meta name="theme-color" content="#0c3b36">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%230c3b36'/%3E%3Ccircle cx='11' cy='14' r='6.5' fill='none' stroke='%23f3f8f6' stroke-width='2.5'/%3E%3Ccircle cx='18' cy='14' r='5.5' fill='%23f0b429'/%3E%3C/svg%3E">
+<script>try { const t = localStorage.getItem("megaTheme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) { /* follow the device */ }</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-<h1>Mega Millions Number Picker</h1>
-<p class="notice" id="nodata" hidden>The draw history did not load. Refresh the page. If you opened it from a folder, keep all its files together.</p>
-
-<div class="columns">
-<div>
-<section aria-labelledby="h-latest">
-  <h2 id="h-latest">Latest draw</h2>
-  <div id="latest"></div>
+<header>
+<div class="wrap">
+  <div class="top">
+  <h1><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="11" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="19" cy="14" r="7" style="fill:var(--gold)"/></svg>Number Picker</h1>
+  <div class="tools">
+  <select id="game" aria-label="Game"></select>
+  <button id="theme" type="button">
+    <svg class="moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+    <svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+  </button>
+  </div>
+  </div>
+  <div class="result">
+    <div>
+      <h2>Latest draw</h2>
+      <div id="latest"></div>
+    </div>
+    <div class="upcoming">
+      <h2>Next draw</h2>
+      <p id="next"></p>
+      <span class="muted" id="drawtime"></span>
+    </div>
+  </div>
   <p class="muted" id="status" role="status"></p>
   <button id="retry" hidden>Check again</button>
-</section>
+</div>
+</header>
 
-<section aria-labelledby="h-pick">
-  <h2 id="h-pick">Suggested numbers</h2>
+<div id="tabs" role="tablist" aria-label="Sections" hidden>
+<div class="wrap" role="presentation">
+  <button role="tab" id="tab-picks" aria-controls="panel-picks">Picks</button>
+  <button role="tab" id="tab-backtest" aria-controls="panel-backtest">Backtest</button>
+  <button role="tab" id="tab-archive" aria-controls="panel-archive">Archive</button>
+  <button role="tab" id="tab-charts" aria-controls="panel-charts">Charts</button>
+  <button role="tab" id="tab-past" aria-controls="panel-past">Draws</button>
+</div>
+</div>
+
+<main class="wrap">
+<p class="notice" id="nodata" hidden>The draw history did not load. Refresh the page. If you opened it from a folder, keep all its files together.</p>
+
+<section role="tabpanel" id="panel-picks" aria-labelledby="tab-picks">
+  <h2>Suggested numbers</h2>
+  <div class="columns">
+  <div>
   <div class="controls">
     <label>Strategy
       <select id="strategy">
         <option value="hot">Hot numbers</option>
+        <option value="cold">Cold numbers</option>
         <option value="overdue">Overdue numbers</option>
         <option value="mix">Hot and overdue mix</option>
+        <option value="recent">Recent trend</option>
+        <option value="pairs">Often together</option>
+        <option value="notRecent">Not recent</option>
+        <option value="gaps">Usual gaps</option>
         <option value="balanced">Balanced</option>
         <option value="unpopular">Less popular</option>
         <option value="spread">Spread</option>
+        <option value="random">Random</option>
       </select></label>
     <label>History to use
       <select id="window">
@@ -43,28 +83,45 @@
       <select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
   </div>
   <p class="muted" id="about"></p>
-  <fieldset id="filters"><legend>Pattern filters</legend></fieldset>
+  <details class="box" id="filterbox"><summary>Pattern filters <span id="filtercount"></span></summary>
+  <fieldset id="filters" aria-label="Pattern filters"></fieldset></details>
+  </div>
+  <div>
   <div id="pool" aria-live="polite"></div>
   <div id="tickets" aria-live="polite"></div>
-  <div class="row"><button class="main" id="again">New picks</button></div>
+  <div class="row"><button class="main" id="again">New picks</button><button id="save">Save these picks</button></div>
+  <p class="muted" id="savenote" role="status"></p>
   <p class="notice">Every draw is random. No strategy improves your chance of winning.</p>
+  </div>
+  </div>
 </section>
 
-<section aria-labelledby="h-test">
-  <h2 id="h-test">Backtest: how this strategy would have done</h2>
-  <div id="backtest"></div>
+<section role="tabpanel" id="panel-backtest" aria-labelledby="tab-backtest">
+  <h2>Backtest: how this strategy would have done</h2>
+  <div id="backtestresult"></div>
 </section>
 
-</div>
-<div>
-<section aria-labelledby="h-freq">
-  <h2 id="h-freq">How often each number was drawn</h2>
+<section role="tabpanel" id="panel-archive" aria-labelledby="tab-archive">
+  <h2>Archive: predictions and results</h2>
+  <h3>Your saved predictions</h3>
+  <p class="muted" id="savedsummary"></p>
+  <div id="saved" class="results"></div>
+  <div class="row"><button id="download">Download file</button></div>
+  <p class="muted">Saved picks stay in this browser only. Clearing browsing data deletes them, so download the file to keep a copy.</p>
+  <h3>Past draws, worked out now</h3>
+  <div id="archivenote"></div>
+  <div id="archivelist" class="results"></div>
+  <div class="row"><button id="morearchive">Show more</button></div>
+</section>
+
+<section role="tabpanel" id="panel-charts" aria-labelledby="tab-charts">
+  <h2>How often each number was drawn</h2>
   <p class="muted" id="freqnote"></p>
   <div id="freq"></div>
 </section>
 
-<section aria-labelledby="h-hist">
-  <h2 id="h-hist">Past draws</h2>
+<section role="tabpanel" id="panel-past" aria-labelledby="tab-past">
+  <h2>Past draws</h2>
   <div class="find">
     <label>Month
       <select id="month"></select></label>
@@ -75,18 +132,25 @@
   <div id="history"></div>
   <div class="row"><button id="more">Show more</button></div>
 </section>
-</div>
-</div>
 
-<p class="muted">Draw history from ggdfeed.top. The newest draws may come from New York State open data. Results may contain errors. Always check your ticket with the official lottery. Not affiliated with Mega Millions.</p>
 </main>
 
+<footer>
+<div class="wrap">
+<p class="muted"><span id="source">Draw history from ggdfeed.top.</span> Results may contain errors. Always check your ticket with the official lottery. Not affiliated with any lottery.</p>
+</div>
+</footer>
+
+<script src="js/draws-649.js"></script>
 <script src="js/draws.js"></script>
+<script src="js/games.js"></script>
 <script src="js/filters.js"></script>
 <script src="js/strategies.js"></script>
 <script src="js/backtest.js"></script>
 <script src="js/app.js"></script>
 <script src="js/update.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/saved.js"></script>
 <script src="js/buttons.js"></script>
 </body>
 </html>

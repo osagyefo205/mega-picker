@@ -5,8 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Mornings after the Tuesday and Friday draws, with a later second try (UTC)
-    - cron: "17 9,15 * * 3,6"
+    # Mornings after the draws (Tuesday, Wednesday, Friday and Saturday nights), with later tries (UTC).
+    # GitHub may delay or skip a run, so there are several; a run with nothing new is harmless.
+    - cron: "23 6,9,12,16 * * 0,3,4,6"
 
 concurrency:
   group: pages
@@ -29,10 +30,11 @@ jobs:
         run: python3 update.py
       - name: Save new draws
         run: |
-          if ! git diff --quiet -- site/js/draws.js mega-millions-history.csv; then
+          files="site/js/draws.js mega-millions-history.csv site/js/draws-649.js lotto-649-history.csv"
+          if ! git diff --quiet -- $files; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add site/js/draws.js mega-millions-history.csv
+            git add $files
             git commit -m "Add new draws"
             git push
           fi

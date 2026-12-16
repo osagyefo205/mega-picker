@@ -2,6 +2,34 @@
 
 Important information about this project. New topics go under their own heading.
 
+## Your chances in Lotto 6/49
+
+You choose six numbers from 1 to 49, or take a Quick Pick. A play costs $3. Six numbers are drawn, then a bonus number from the 43 that are left.
+
+| Match | Chance | Prize |
+|---|---|---|
+| **6 numbers** | **1 in 13,983,816** | **$5 million** |
+| 5 numbers + bonus | 1 in 2,330,636 | Share of the prize pool |
+| 5 numbers | 1 in 55,492 | Share of the prize pool |
+| 4 numbers | 1 in 1,033 | Share of the prize pool |
+| 3 numbers | 1 in 56.7 | $10 |
+| 2 numbers + bonus | 1 in 81.2 | $5 |
+| 2 numbers | 1 in 8.3 | Free play |
+| Any prize | 1 in 6.6 | |
+
+- **Any number being drawn:** 6 in 49, or 12.2%, whichever strategy picked it.
+- **The $5 million prize** is shared if more than one ticket wins it.
+- **Most prizes are free plays**, not money.
+- **Gold Ball Draw:** every play also gets a separate number for this draw. Nobody can choose it, so the page does not cover it.
+
+Prizes and chances are from the Ontario lottery (OLG), checked on 16 December 2026.
+
+We also looked at Ontario's Mega Dice. OLG sells it as Quick Pick only, so players cannot use suggested numbers.
+
+### Testing the strategies
+
+Each strategy was tested with one ticket on 780 past draws, using the last 100 draws as history. Random picks match 0.735 numbers per ticket. The strategies matched between 0.714 and 0.806. Balanced came out highest, a little above the normal range of luck. With 12 strategies tested, one result like that is not unusual, and it says nothing about the next draw.
+
 ## Your chances in Mega Millions
 
 Every number has the same chance in every draw, whichever strategy picked it.
